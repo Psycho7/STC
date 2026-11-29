@@ -2,7 +2,9 @@
 //
 // The header's non-default settings indicator: display only, hidden while the
 // area is the latest settlement and every event cohort follows its default
-// rule, and naming each setting that departs from that otherwise.
+// rule, and naming each setting that departs from that otherwise. Runs on the
+// shipped pack plus the synthetic v1.5 chain (event-cohort.testkit), since the
+// shipped pack carries no cohort to name; App.cohortless pins that state.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
@@ -19,11 +21,18 @@ vi.mock("./canvas/layout", async (importOriginal) => {
   };
 });
 
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
+});
+
 import App from "./App";
 import { defaultPlan, encodePlan } from "./data/plan";
 import { pack } from "./data/load";
 import { loadI18n, type Locale } from "./data/i18n";
-import { latestArea, packCohortOf } from "./data/availability";
+import { latestArea } from "./data/availability";
+import { EVENT_COHORT } from "./data/event-cohort.testkit";
 import {
   AREA_STORAGE_KEY,
   EVENT_COHORT_OVERRIDES_STORAGE_KEY,
@@ -58,9 +67,8 @@ async function boot(locale: Locale): Promise<void> {
 }
 
 const nonLatestArea = pack.locations.find((l) => l.id !== latestArea(pack))!.id;
-// The pack's own cohort (v1.5). Its event has ended, so its default is off:
-// a stored false matches the default and a stored true departs from it.
-const packCohort = packCohortOf(pack);
+// EVENT_COHORT is older than the pack, so its default is off: a stored false
+// matches the default and a stored true departs from it.
 
 describe.each<Locale>(["en", "zh"])("locale %s", (locale) => {
   const i18n = loadI18n(locale);
@@ -73,7 +81,7 @@ describe.each<Locale>(["en", "zh"])("locale %s", (locale) => {
   test("hidden when a stored override equals the cohort's default", async () => {
     window.localStorage.setItem(
       EVENT_COHORT_OVERRIDES_STORAGE_KEY,
-      JSON.stringify({ [packCohort]: false }),
+      JSON.stringify({ [EVENT_COHORT]: false }),
     );
     await boot(locale);
     expect(screen.queryByTestId("settings-indicator")).toBeNull();
@@ -89,27 +97,27 @@ describe.each<Locale>(["en", "zh"])("locale %s", (locale) => {
   test("names an event cohort override that departs from its default", async () => {
     window.localStorage.setItem(
       EVENT_COHORT_OVERRIDES_STORAGE_KEY,
-      JSON.stringify({ [packCohort]: true }),
+      JSON.stringify({ [EVENT_COHORT]: true }),
     );
     await boot(locale);
     const indicator = screen.getByTestId("settings-indicator");
     expect(indicator.textContent).toBe(
-      i18n.t("app.settings.event.on", { cohort: packCohort }),
+      i18n.t("app.settings.event.on", { cohort: EVENT_COHORT }),
     );
-    expect(indicator.textContent).toContain(packCohort);
+    expect(indicator.textContent).toContain(EVENT_COHORT);
   });
 
   test("lists the area and the event override together", async () => {
     window.localStorage.setItem(AREA_STORAGE_KEY, nonLatestArea);
     window.localStorage.setItem(
       EVENT_COHORT_OVERRIDES_STORAGE_KEY,
-      JSON.stringify({ [packCohort]: true }),
+      JSON.stringify({ [EVENT_COHORT]: true }),
     );
     await boot(locale);
     const text = screen.getByTestId("settings-indicator").textContent ?? "";
     expect(text).toContain(i18n.displayName(nonLatestArea));
     expect(text).toContain(
-      i18n.t("app.settings.event.on", { cohort: packCohort }),
+      i18n.t("app.settings.event.on", { cohort: EVENT_COHORT }),
     );
   });
 });

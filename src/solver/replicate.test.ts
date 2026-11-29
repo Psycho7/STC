@@ -578,6 +578,115 @@ describe("replicatePerConsumer: SCC-boundary byproduct supplier sharing", () => 
   });
 });
 
+describe("replicatePerConsumer: co-product producer sharing", () => {
+  // Producer `p` makes `a` and `b` from `raw`. Only a RUNNING consumer's draw
+  // counts toward the two-item rule, so an idle consumer of `b` leaves `p` on
+  // the per-consumer branch, sized by the one live draw.
+  it("keeps the producer per-consumer when the second item's consumer is idle", () => {
+    const nodes: Recipe[] = [
+      recipe(
+        "p",
+        [{ item: "raw", qty: 1 }],
+        [
+          { item: "a", qty: 1 },
+          { item: "b", qty: 1 },
+        ],
+      ),
+      recipe("c1", [{ item: "a", qty: 1 }], [{ item: "c1out", qty: 1 }]),
+      recipe("c2", [{ item: "b", qty: 1 }], [{ item: "c2out", qty: 1 }]),
+      recipe("raw_src", [], [{ item: "raw", qty: 1 }]),
+    ];
+    const g = buildGraph(nodes, [
+      { source: "p", item: "a", target: "c1" },
+      { source: "p", item: "b", target: "c2" },
+      { source: "raw_src", item: "raw", target: "p" },
+    ]);
+    const condensation = condensationOf([
+      { id: "scc:p", recipeIds: ["p"] },
+      { id: "scc:c1", recipeIds: ["c1"] },
+      { id: "scc:c2", recipeIds: ["c2"] },
+      { id: "scc:raw_src", recipeIds: ["raw_src"] },
+    ]);
+    const rates = new Map<RecipeId, Fraction>([
+      ["p", new Fraction(2)],
+      ["c1", new Fraction(2)],
+      ["c2", new Fraction(0)],
+      ["raw_src", new Fraction(2)],
+    ]);
+    const { replicas } = replicatePerConsumer({
+      g,
+      articulation: new Set<RecipeId>(),
+      rates,
+      condensation,
+      targets: [{ itemId: "c1out", ratePerSec: { num: "2", denom: "1" } }],
+    });
+
+    const pReplicas = replicas.filter((r) => r.recipeId === "p");
+    expect(pReplicas).toHaveLength(1);
+    expect(pReplicas[0]!.sharedAtArticulation).toBe(false);
+    expect(pReplicas[0]!.consumerPath).toHaveLength(1);
+    expect(pReplicas[0]!.executionRate.equals(new Fraction(2))).toBe(true);
+  });
+
+  // Both co-products feed ONE consumer. The consumer's frame reaches `p` once
+  // per item, so the per-consumer branch would mint two `p` copies at the full
+  // rate each (sum 2x LP); the rule counts distinct items, not consumers, and
+  // shares `p` instead.
+  it("shares the producer when one running consumer draws both of its items", () => {
+    const nodes: Recipe[] = [
+      recipe(
+        "p",
+        [{ item: "raw", qty: 1 }],
+        [
+          { item: "a", qty: 1 },
+          { item: "b", qty: 1 },
+        ],
+      ),
+      recipe(
+        "c",
+        [
+          { item: "a", qty: 1 },
+          { item: "b", qty: 1 },
+        ],
+        [{ item: "cout", qty: 1 }],
+      ),
+      recipe("raw_src", [], [{ item: "raw", qty: 1 }]),
+    ];
+    const g = buildGraph(nodes, [
+      { source: "p", item: "a", target: "c" },
+      { source: "p", item: "b", target: "c" },
+      { source: "raw_src", item: "raw", target: "p" },
+    ]);
+    const condensation = condensationOf([
+      { id: "scc:p", recipeIds: ["p"] },
+      { id: "scc:c", recipeIds: ["c"] },
+      { id: "scc:raw_src", recipeIds: ["raw_src"] },
+    ]);
+    const rates = new Map<RecipeId, Fraction>([
+      ["p", new Fraction(2)],
+      ["c", new Fraction(2)],
+      ["raw_src", new Fraction(2)],
+    ]);
+    const { replicas } = replicatePerConsumer({
+      g,
+      articulation: new Set<RecipeId>(),
+      rates,
+      condensation,
+      targets: [{ itemId: "cout", ratePerSec: { num: "2", denom: "1" } }],
+    });
+
+    const pReplicas = replicas.filter((r) => r.recipeId === "p");
+    expect(pReplicas).toHaveLength(1);
+    expect(pReplicas[0]!.sharedAtArticulation).toBe(true);
+    expect(pReplicas[0]!.executionRate.equals(new Fraction(2))).toBe(true);
+
+    const rawSum = replicas
+      .filter((r) => r.recipeId === "raw_src")
+      .reduce((acc, r) => acc.add(r.executionRate), new Fraction(0));
+    expect(rawSum.equals(new Fraction(2))).toBe(true);
+  });
+});
+
 describe("replicatePerConsumer: SCC intra supply nets the boundary demand", () => {
   // Miniature of the crystal_shell<->crystal_powder plan. Target member m
   // (rate 1) consumes `powder` fed BOTH intra-SCC (ploop's torn arc, 1/4) and

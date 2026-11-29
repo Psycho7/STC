@@ -2,11 +2,11 @@
 // user may switch off by hand.
 //
 // Two views over the same toggles. The default one is item-centric, because a
-// toggle only changes anything for an item that has more than one producer -
-// 28 items on the shipped pack, carrying 98 producer rows. The expansion is the
-// whole catalogue grouped by machine, for the rarer "I never want this row
-// built" case. A recipe with two producer machines appears under each of them
-// and the checkbox is keyed on the recipe id, so the two seats share one state.
+// toggle only changes anything for an item that has more than one producer.
+// The expansion is the whole catalogue grouped by machine, for the rarer "I
+// never want this row built" case. A recipe with two producer machines appears
+// under each of them and the checkbox is keyed on the recipe id, so the two
+// seats share one state.
 //
 // Switching off the last producer of a committed target is allowed - the plan
 // keeps the target and never silently turns it into external supply - so the
@@ -67,7 +67,7 @@ function multiProducerGroups(pack: RecipePack): ItemGroup[] {
 // producers[0]: ten shipped recipes have two machines and would otherwise
 // vanish from the second one's group. Input-supply rows are left out - their
 // "machine" is the synthetic __domain_transfer marker, not a thing the player
-// places - which leaves the 29 machines that build something.
+// places - which leaves the machines that build something.
 function machineGroupsOf(pack: RecipePack): MachineGroup[] {
   const byMachine = new Map<string, Recipe[]>();
   for (const recipe of pack.recipes) {

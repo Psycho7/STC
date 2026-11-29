@@ -137,7 +137,7 @@ describe("no seated chip enters an environment card's box", () => {
     const { envCards, chips, violations } = await plateViolations(GAS_WEB);
     // Premise: the plan draws environment cards and seated chips; without
     // them the clearance above is vacuous.
-    expect(envCards).toBe(3);
+    expect(envCards).toBe(2);
     expect(chips).toBeGreaterThan(0);
     expect(violations).toEqual([]);
   }, 60_000);

@@ -19,7 +19,11 @@ import {
   WORLD_NODE_MACHINES,
   collapseSyntheticChains,
   main as runExtractor,
+  netFormation,
+  omitTransferDirections,
+  recipeFlags,
   splitCatalyst,
+  stampDomainTransferLocations,
   tagEventCohorts,
   validateReferentialIntegrity,
 } from "./extract.ts";
@@ -34,11 +38,12 @@ const AKEDATA_SOURCE_PATH = resolve(REPO_ROOT, "vendor/akedata/SOURCE.json");
 
 let pack: RecipePack;
 let i18n: RecipePackI18n;
+let validated: { items: Item[]; recipes: Recipe[] };
 
 beforeAll(async () => {
   // Build in-memory only; a test run must never rewrite the committed
   // data/aef/ artifacts.
-  ({ pack, i18n } = await runExtractor({ write: false }));
+  ({ pack, i18n, validated } = await runExtractor({ write: false }));
 });
 
 describe("schema and source provenance", () => {
@@ -83,9 +88,10 @@ describe("schema and source provenance", () => {
 });
 
 describe("counts", () => {
-  test("expected counts for AEF v1.5.3 after synthetic-chain collapse", () => {
+  test("expected counts for AEF v1.7.2 after synthetic-chain collapse", () => {
     // Synthetic collapse drops __miner_water (item), __miner_pump_1 (machine),
-    // and the __miner_water identity recipe.
+    // and the __miner_water identity recipe. The omitted transfer direction
+    // drops 91 transfer_jinlong_* recipes and domain_key_jinlong.
     //
     // These counts also guard the two hand tables. Dropping an id upstream
     // fails loudly: the extractor throws on a WORLD_NODE_MACHINES machine or a
@@ -93,11 +99,11 @@ describe("counts", () => {
     // purification gate or cleaner sink upstream shows up only as a machine or
     // recipe count that moved here. When a count moves, check those tables
     // before re-pinning the number.
-    expect(pack.items).toHaveLength(124);
-    expect(pack.machines).toHaveLength(33);
+    expect(pack.items).toHaveLength(136);
+    expect(pack.machines).toHaveLength(41);
     // Two upstream transports (belt, pipe) plus the synthetic gas carrier.
     expect(pack.transports).toHaveLength(3);
-    expect(pack.recipes).toHaveLength(256);
+    expect(pack.recipes).toHaveLength(290);
     expect(pack.categories).toHaveLength(5);
     expect(pack.locations).toHaveLength(2);
   });
@@ -165,7 +171,7 @@ describe("invariants", () => {
     const noStack = pack.items
       .filter((i) => i.stack === undefined)
       .map((i) => i.id);
-    expect(noStack).toHaveLength(19);
+    expect(noStack).toHaveLength(23);
     for (const id of noStack) {
       expect(id.startsWith("liquid_") || id.startsWith("gas_")).toBe(true);
     }
@@ -181,11 +187,11 @@ describe("transmuter catalysts", () => {
     "phase_trans_2-xiranite_powder",
   ];
 
-  test("exactly the 24 single-transmuter recipes carry a catalyst", () => {
+  test("exactly the 28 single-transmuter recipes carry a catalyst", () => {
     const carriers = pack.recipes
       .filter((r) => r.catalyst !== undefined)
       .map((r) => r.id);
-    expect(carriers).toHaveLength(24);
+    expect(carriers).toHaveLength(28);
     const expected = pack.recipes
       .filter(
         (r) =>
@@ -219,7 +225,7 @@ describe("transmuter catalysts", () => {
   test("catalyst quantities are 0.2 per 2s cycle and 1 per 10s cycle", () => {
     const short = pack.recipes.filter((r) => r.catalyst && r.time === 2);
     const long = pack.recipes.filter((r) => r.catalyst && r.time === 10);
-    expect(short).toHaveLength(20);
+    expect(short).toHaveLength(24);
     expect(long).toHaveLength(4);
     for (const r of short) expect(r.catalyst![0]!.qty).toBe(0.2);
     for (const r of long) expect(r.catalyst![0]!.qty).toBe(1);
@@ -337,11 +343,10 @@ describe("recipe environment", () => {
     "gas_copper_enr-gas_inert": "stable",
     "gas_xiranite_enr-gas_inert": "stable",
     "xiranite_powder-carbon_mtl": "stable",
-    activity_copper_poly_gas: "stable",
     gas_copper_enr2: "acidic",
   };
 
-  test("the derived environments are exactly the five pinned recipes", () => {
+  test("the derived environments are exactly the four pinned recipes", () => {
     const derived = Object.fromEntries(
       pack.recipes
         .filter((r) => r.environment !== undefined)
@@ -442,30 +447,317 @@ describe("known-good records", () => {
   });
 });
 
-describe("optional-field counts", () => {
-  test("9 recipes carry a usage override", () => {
-    expect(pack.recipes.filter((r) => r.usage !== undefined)).toHaveLength(9);
+describe("byproduct recipe", () => {
+  test("gas_copper_bright_clear outputs clear 1 and turbid 1", () => {
+    const r = pack.recipes.find((x) => x.id === "gas_copper_bright_clear");
+    expect(r?.out).toEqual([
+      { item: "gas_copper_bright_clear", qty: 1 },
+      { item: "gas_copper_bright_turbid", qty: 1 },
+    ]);
+  });
+});
+
+describe("domain transfer locations", () => {
+  test("each transfer runs only in the domain other than its key's", () => {
+    const transfers = validated.recipes.filter((r) =>
+      r.producers.includes("__domain_transfer"),
+    );
+    expect(transfers).toHaveLength(153);
+    for (const r of transfers) {
+      const key = r.in[0]!.item;
+      expect(r.locations).toEqual(
+        key === "domain_key_tundra" ? ["jinlong"] : ["tundra"],
+      );
+    }
+  });
+});
+
+describe("omitted transfer direction", () => {
+  test("the pack ships only the 62 tundra transfers and not the jinlong key", () => {
+    const transfers = pack.recipes.filter((r) =>
+      r.producers.includes("__domain_transfer"),
+    );
+    expect(transfers).toHaveLength(62);
+    for (const r of transfers) {
+      expect(r.id.startsWith("transfer_tundra_"), r.id).toBe(true);
+      expect(r.locations).toEqual(["jinlong"]);
+    }
+    expect(pack.items.some((i) => i.id === "domain_key_jinlong")).toBe(false);
   });
 
-  test("36 recipes carry a cost hint", () => {
-    // The two event settlement recipes (jinlong_coupon-activity_xiranite_lung
-    // and its enr twin) carry upstream cost 30.
-    expect(pack.recipes.filter((r) => r.cost !== undefined)).toHaveLength(36);
+  test("the sidecar carries no name for an omitted row", () => {
+    for (const locale of i18n.locales) {
+      const names = i18n.names[locale]!;
+      expect(names.items["domain_key_jinlong"]).toBeUndefined();
+      expect(
+        Object.keys(names.recipes).filter((id) =>
+          id.startsWith("transfer_jinlong_"),
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  test("an empty key list ships every validated row", () => {
+    const shipped = omitTransferDirections(validated, []);
+    expect(shipped.items).toEqual(validated.items);
+    expect(shipped.recipes).toEqual(validated.recipes);
+  });
+
+  test("throws on a key the pack does not carry", () => {
+    expect(() =>
+      omitTransferDirections(validated, ["domain_key_nowhere"]),
+    ).toThrow(/domain_key_nowhere/);
+  });
+
+  test("throws when a kept recipe still names the omitted key", () => {
+    const craft: Recipe = {
+      id: "craft_x",
+      name: "craft_x",
+      category: "x",
+      icon: "x",
+      row: 0,
+      time: 1,
+      in: [{ item: "domain_key_jinlong", qty: 1 }],
+      out: [{ item: "copper_ore", qty: 1 }],
+      producers: ["furnance_1"],
+    };
+    expect(() =>
+      omitTransferDirections({
+        items: validated.items,
+        recipes: [...validated.recipes, craft],
+      }),
+    ).toThrow(/craft_x/);
+  });
+
+  test("throws when a kept non-raw item's only producer is an omitted transfer", () => {
+    const imported: Item = {
+      ...validated.items.find((i) => i.id === "copper_ore")!,
+      id: "imported_x",
+      raw: false,
+    };
+    const transfer: Recipe = {
+      id: "transfer_jinlong_imported_x",
+      name: "transfer_jinlong_imported_x",
+      category: "__domain_transfer",
+      icon: "imported_x",
+      row: 999,
+      time: 3600,
+      in: [{ item: "domain_key_jinlong", qty: 1 }],
+      out: [{ item: "imported_x", qty: 1 }],
+      producers: ["__domain_transfer"],
+    };
+    expect(() =>
+      omitTransferDirections({
+        items: [...validated.items, imported],
+        recipes: [...validated.recipes, transfer],
+      }),
+    ).toThrow(/imported_x loses its last producer/);
+  });
+});
+
+describe("stampDomainTransferLocations guards", () => {
+  const makeTransfer = (id: string, spent: string[]): Recipe => ({
+    id,
+    name: id,
+    category: "__domain_transfer",
+    icon: id,
+    row: 999,
+    time: 3600,
+    in: spent.map((item) => ({ item, qty: 1 })),
+    out: [{ item: "copper_ore", qty: 1 }],
+    producers: ["__domain_transfer"],
+  });
+
+  test("stamps both directions and leaves other recipes alone", () => {
+    const recipes = [
+      makeTransfer("transfer_tundra_x", ["domain_key_tundra"]),
+      makeTransfer("transfer_jinlong_x", ["domain_key_jinlong"]),
+      { ...makeTransfer("craft", ["copper_ore"]), producers: ["furnance_1"] },
+    ];
+    stampDomainTransferLocations(recipes, ["tundra", "jinlong"]);
+    expect(recipes.map((r) => r.locations)).toEqual([
+      ["jinlong"],
+      ["tundra"],
+      undefined,
+    ]);
+  });
+
+  test("throws when the pack has a third location", () => {
+    const recipes = [makeTransfer("transfer_tundra_x", ["domain_key_tundra"])];
+    expect(() =>
+      stampDomainTransferLocations(recipes, ["tundra", "jinlong", "third"]),
+    ).toThrow(/2 locations/);
+  });
+
+  test("throws on a key naming no location", () => {
+    const recipes = [makeTransfer("transfer_new_x", ["domain_key_new"])];
+    expect(() =>
+      stampDomainTransferLocations(recipes, ["tundra", "jinlong"]),
+    ).toThrow(/domain_key_new/);
+  });
+
+  test("throws on a transfer that already has locations", () => {
+    const recipes = [
+      {
+        ...makeTransfer("transfer_tundra_x", ["domain_key_tundra"]),
+        locations: ["tundra"],
+      },
+    ];
+    expect(() =>
+      stampDomainTransferLocations(recipes, ["tundra", "jinlong"]),
+    ).toThrow(/already has locations/);
+  });
+
+  test("throws on a transfer spending no key or two keys", () => {
+    for (const spent of [
+      ["copper_ore"],
+      ["domain_key_tundra", "domain_key_jinlong"],
+    ]) {
+      const recipes = [makeTransfer("transfer_x", spent)];
+      expect(() =>
+        stampDomainTransferLocations(recipes, ["tundra", "jinlong"]),
+      ).toThrow(/exactly one domain key/);
+    }
+  });
+});
+
+describe("formation recipes", () => {
+  const YIELDS = [0.2, 0.4, 0.6, 0.8, 1];
+
+  function formation(): Recipe[] {
+    return pack.recipes.filter((r) => r.flags?.includes("formation"));
+  }
+
+  test("exactly 20 recipes carry the formation flag, on the 10 position machines", () => {
+    expect(formation()).toHaveLength(20);
+    const producers = new Set(formation().flatMap((r) => r.producers));
+    expect(producers.size).toBe(10);
+    for (const p of producers) expect(p).toMatch(/^formation_magic_/);
+  });
+
+  test("each is netted to p of one input for p of one output", () => {
+    for (const r of formation()) {
+      expect(r.in, r.id).toHaveLength(1);
+      expect(r.out, r.id).toHaveLength(1);
+      expect(r.in[0]!.item).not.toBe(r.out[0]!.item);
+      expect(r.in[0]!.qty, r.id).toBe(r.out[0]!.qty);
+      expect(YIELDS, r.id).toContain(r.out[0]!.qty);
+    }
+  });
+
+  test("tier 1 copper_hui nets 1 -> 0.2 copper_hui + 0.8 passthrough to 0.2 -> 0.2", () => {
+    const r = pack.recipes.find(
+      (x) => x.id === "formation_magic_hui_item_copper_hui_1",
+    );
+    expect(r?.in).toEqual([{ item: "copper_nugget", qty: 0.2 }]);
+    expect(r?.out).toEqual([{ item: "copper_hui", qty: 0.2 }]);
+  });
+});
+
+describe("netFormation guards", () => {
+  const makeUpstream = (
+    over: Partial<UpstreamRecipe> & Pick<UpstreamRecipe, "id">,
+  ): UpstreamRecipe => ({
+    name: over.id,
+    category: "material",
+    row: 0,
+    icon: over.id,
+    time: 10,
+    in: { copper_nugget: 1 },
+    out: { copper_hui: 0.6, copper_nugget: 0.4 },
+    producers: ["formation_magic_hui_3"],
+    flags: ["formation"],
+    ...over,
+  });
+
+  test("nets the passthrough away with exact arithmetic", () => {
+    expect(netFormation(makeUpstream({ id: "f" }))).toEqual({
+      in: [{ item: "copper_nugget", qty: 0.6 }],
+      out: [{ item: "copper_hui", qty: 0.6 }],
+    });
+  });
+
+  test("a full-yield row has no passthrough and stays 1 -> 1", () => {
+    expect(
+      netFormation(makeUpstream({ id: "f", out: { copper_hui: 1 } })),
+    ).toEqual({
+      in: [{ item: "copper_nugget", qty: 1 }],
+      out: [{ item: "copper_hui", qty: 1 }],
+    });
+  });
+
+  test("throws when the input is not exactly one unit of one item", () => {
+    expect(() =>
+      netFormation(makeUpstream({ id: "f", in: { copper_nugget: 2 } })),
+    ).toThrow(/recipe f/);
+    expect(() =>
+      netFormation(
+        makeUpstream({ id: "f", in: { copper_nugget: 1, copper_ore: 1 } }),
+      ),
+    ).toThrow(/recipe f/);
+  });
+
+  test("throws when the passthrough is not 1 - p", () => {
+    expect(() =>
+      netFormation(
+        makeUpstream({
+          id: "f",
+          out: { copper_hui: 0.6, copper_nugget: 0.5 },
+        }),
+      ),
+    ).toThrow(/recipe f/);
+  });
+
+  test("throws when the yield leaves no passthrough below 1", () => {
+    expect(() =>
+      netFormation(makeUpstream({ id: "f", out: { copper_hui: 0.6 } })),
+    ).toThrow(/recipe f/);
+  });
+
+  test("throws when a second product appears", () => {
+    expect(() =>
+      netFormation(
+        makeUpstream({
+          id: "f",
+          out: { copper_hui: 0.6, copper_nugget: 0.4, copper_ming: 0.1 },
+        }),
+      ),
+    ).toThrow(/recipe f/);
+  });
+
+  test("throws when the yield is above 1", () => {
+    expect(() =>
+      netFormation(makeUpstream({ id: "f", out: { copper_hui: 1.2 } })),
+    ).toThrow(/recipe f/);
+  });
+});
+
+describe("optional-field counts", () => {
+  test("11 recipes carry a usage override", () => {
+    expect(pack.recipes.filter((r) => r.usage !== undefined)).toHaveLength(11);
+  });
+
+  test("35 recipes carry a cost hint", () => {
+    // v1.7.2 drops the two event settlement recipes (upstream cost 30) and
+    // adds the liquid_cleaner_1-gas_copper_bright_turbid sink (upstream cost 0).
+    expect(pack.recipes.filter((r) => r.cost !== undefined)).toHaveLength(35);
   });
 
   test("4 items carry a buildIcon", () => {
     expect(pack.items.filter((i) => i.buildIcon !== undefined)).toHaveLength(4);
   });
 
-  test("26 machines carry a size, 19 carry locations, 3 carry totalRecipe", () => {
+  test("26 machines carry a size, 27 carry locations, 3 carry totalRecipe", () => {
     // v1.4 adds the four gas-system machines (gas_pump_1, gas_reactor_1,
     // phase_trans_1, phase_trans_2), all sized and jinlong-restricted.
     //
     // Upstream sizes 21 of them; the five extraction machines (miner_2..4,
     // pump_1, pump_2) take their footprint from the game's building table.
     expect(pack.machines.filter((m) => m.size !== undefined)).toHaveLength(26);
+    // v1.7.2 adds magic_balancer_1 and the 10 formation positions, all
+    // jinlong-restricted, and drops dismantler_1 and two settlements.
     expect(pack.machines.filter((m) => m.locations !== undefined)).toHaveLength(
-      19,
+      27,
     );
     expect(
       pack.machines.filter((m) => m.totalRecipe !== undefined),
@@ -594,6 +886,23 @@ describe("recipe flags", () => {
     expect(exp!.cost).toBeUndefined();
   });
 
+  test("an upstream flag the schema does not type fails the extract", () => {
+    const upstream: UpstreamRecipe = {
+      id: "odd",
+      name: "odd",
+      category: "material",
+      row: 0,
+      icon: "odd",
+      time: 1,
+      in: {},
+      out: { copper_ore: 1 },
+      producers: ["miner_2"],
+      flags: ["mining", "brand-new"],
+    };
+    expect(() => recipeFlags(upstream)).toThrow(/recipe odd .*brand-new/);
+    expect(recipeFlags({ ...upstream, flags: ["mining"] })).toEqual(["mining"]);
+  });
+
   test("a machine outside the world-node table leaves its recipes unflagged", () => {
     const r = pack.recipes.find((x) => x.id === "liquid_plant_grass_1");
     expect(r).toBeDefined();
@@ -616,10 +925,11 @@ describe("hand-pinned skip sentinels", () => {
     }
   });
 
-  test("cost === -1 marks exactly the three liquid_cleaner_1 waste sinks", () => {
+  test("cost === -1 marks exactly the four liquid_cleaner_1 waste sinks", () => {
     const skipped = pack.recipes.filter((r) => r.cost === -1).map((r) => r.id);
     expect(skipped.sort()).toEqual(
       [
+        "liquid_cleaner_1-gas_copper_bright_turbid",
         "liquid_cleaner_1-sewage",
         "liquid_cleaner_1-xiranite_lowpoly",
         "liquid_cleaner_1-xiranite_poly",
@@ -629,6 +939,7 @@ describe("hand-pinned skip sentinels", () => {
 
   test("the pinned sinks keep the rest of their upstream shape", () => {
     for (const id of [
+      "liquid_cleaner_1-gas_copper_bright_turbid",
       "liquid_cleaner_1-sewage",
       "liquid_cleaner_1-xiranite_lowpoly",
       "liquid_cleaner_1-xiranite_poly",
@@ -643,49 +954,11 @@ describe("hand-pinned skip sentinels", () => {
 });
 
 describe("event cohort tagging", () => {
-  // The v1.5 cohort is the only one the vendor snapshot carries; the ledger's
-  // v1.2 ids are absent from the pack and stamp nothing.
-  const V15_ITEMS = [
-    "activity_copper_poly",
-    "activity_copper_poly_cmpt",
-    "activity_copper_poly_gas",
-    "activity_copper_poly_tool",
-    "activity_copper_xiranite_tool",
-    "activity_xiranite_box",
-    "activity_xiranite_enr_box",
-    "activity_xiranite_enr_lung",
-    "activity_xiranite_enr_nugget",
-    "activity_xiranite_lung",
-    "activity_xiranite_nugget",
-  ];
-
-  test("exactly the eleven ledger items are tagged v1.5", () => {
-    const tagged = pack.items.filter((i) => i.event !== undefined);
-    expect(tagged).toHaveLength(11);
-    expect(tagged.map((i) => i.id).sort()).toEqual(V15_ITEMS);
-    for (const item of tagged) expect(item.event).toBe("v1.5");
-  });
-
-  test("exactly the fourteen event-bound recipes are tagged v1.5", () => {
-    const tagged = pack.recipes.filter((r) => r.event !== undefined);
-    expect(tagged).toHaveLength(14);
-    expect(tagged.map((r) => r.id).sort()).toEqual([
-      "activity_copper_poly_cmpt",
-      "activity_copper_poly_gas",
-      "activity_copper_poly_tool",
-      "activity_copper_xiranite_tool",
-      "activity_xiranite_box",
-      "activity_xiranite_enr_box",
-      "activity_xiranite_enr_lung",
-      "activity_xiranite_enr_nugget",
-      "activity_xiranite_lung",
-      "activity_xiranite_nugget",
-      "jinlong_coupon-activity_xiranite_enr_lung",
-      "jinlong_coupon-activity_xiranite_lung",
-      "phase_trans_2-activity_copper_poly",
-      "phase_trans_2-activity_copper_poly_gas",
-    ]);
-    for (const r of tagged) expect(r.event).toBe("v1.5");
+  // The v1.7.2 corpus vendor ships no event cohort: the v1.5 rows left with
+  // it and the ledger's v1.2 ids were already absent, so nothing is stamped.
+  test("the shipped pack carries no event-tagged item or recipe", () => {
+    expect(pack.items.filter((i) => i.event !== undefined)).toEqual([]);
+    expect(pack.recipes.filter((r) => r.event !== undefined)).toEqual([]);
   });
 
   test("no untagged activity_ id survives anywhere in the pack", () => {
@@ -712,20 +985,22 @@ describe("event cohort tagging", () => {
     expect(tagged).toEqual(activity);
   });
 
-  test("jinlong_coupon keeps its fourteen producer recipes", () => {
+  test("jinlong_coupon keeps its twelve producer recipes", () => {
     const producers = pack.recipes.filter((r) =>
       r.out.some((s) => s.item === "jinlong_coupon"),
     );
-    expect(producers).toHaveLength(14);
+    expect(producers).toHaveLength(12);
   });
 
-  test("the i18n sidecar carries the event keys again", () => {
-    expect(i18n.names.en.items.activity_copper_poly).toBe(
-      "Proto Xiran-Cuprium",
-    );
-    expect(i18n.names.en.recipes["jinlong_coupon-activity_xiranite_lung"]).toBe(
-      "Wuling Stock Bill(Xiranite Chubby Lung)",
-    );
+  test("the i18n sidecar carries no event key", () => {
+    for (const locale of LOCALES) {
+      for (const id of Object.keys(i18n.names[locale].items)) {
+        expect(id.startsWith("activity_"), id).toBe(false);
+      }
+      for (const id of Object.keys(i18n.names[locale].recipes)) {
+        expect(id.includes("activity_"), id).toBe(false);
+      }
+    }
   });
 });
 
@@ -755,6 +1030,34 @@ describe("tagEventCohorts guards", () => {
     in: inEntries,
     out: outEntries,
     producers: ["assembler"],
+  });
+
+  test("stamps every ledger item and each recipe that touches one", () => {
+    const items = [
+      makeItem("activity_thing", "activity"),
+      makeItem("copper_ore"),
+      makeItem("product"),
+    ];
+    const recipes = [
+      makeRecipe(
+        "make_thing",
+        [{ item: "copper_ore", qty: 1 }],
+        [{ item: "activity_thing", qty: 1 }],
+      ),
+      makeRecipe(
+        "use_thing",
+        [{ item: "activity_thing", qty: 1 }],
+        [{ item: "product", qty: 1 }],
+      ),
+      makeRecipe(
+        "unrelated",
+        [{ item: "copper_ore", qty: 1 }],
+        [{ item: "product", qty: 1 }],
+      ),
+    ];
+    tagEventCohorts({ items, recipes }, { activity_thing: "v9.9" });
+    expect(items.map((i) => i.event)).toEqual(["v9.9", undefined, undefined]);
+    expect(recipes.map((r) => r.event)).toEqual(["v9.9", "v9.9", undefined]);
   });
 
   test("throws when an activity-category item is missing from the ledger", () => {
@@ -856,13 +1159,12 @@ describe("transport-kind classification", () => {
     expect(gas!.stack).toBeUndefined();
   });
 
-  test("the one stackable gas item is still a gas", () => {
-    // Every other gas item is unstackable, so this is the one id where a stack
-    // size and the game's transport phase point opposite ways.
-    const gas = pack.items.find((i) => i.id === "activity_copper_poly_gas");
-    expect(gas).toBeDefined();
-    expect(gas!.transportKind).toBe("gas");
-    expect(gas!.stack).toBe(50);
+  test("no gas item carries a stack size", () => {
+    // The one stackable gas item was the v1.5 event gas, which left with the
+    // cohort; every gas item the pack ships is unstackable.
+    const gas = pack.items.filter((i) => i.transportKind === "gas");
+    expect(gas.length).toBeGreaterThan(0);
+    for (const item of gas) expect(item.stack, item.id).toBeUndefined();
   });
 
   test("the synthetic gas carrier is present so every item kind resolves", () => {
@@ -886,10 +1188,16 @@ describe("transport-kind classification", () => {
   });
 
   test("the items with no factory-item row fall back to belt", () => {
-    // The game table has no phase for the two coupons and the domain key, so
-    // the extractor picks one. Changing that fallback changes the pack.
-    for (const id of ["tundra_coupon", "jinlong_coupon", "domain_key_tundra"]) {
-      const item = pack.items.find((i) => i.id === id);
+    // The game table has no phase for the two coupons and the domain keys, so
+    // the extractor picks one. Changing that fallback changes the pack. The
+    // jinlong key is checked on the validated rows: the pack omits it.
+    for (const id of [
+      "tundra_coupon",
+      "jinlong_coupon",
+      "domain_key_tundra",
+      "domain_key_jinlong",
+    ]) {
+      const item = validated.items.find((i) => i.id === id);
       expect(item).toBeDefined();
       expect(item!.transportKind).toBe("belt");
     }

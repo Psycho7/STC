@@ -35,7 +35,7 @@ const TEXT = {
   tundra: "四号谷地",
   jinlong: "武陵",
   copperName: "赤铜溶液",
-  blockedHint: "可在设置中更改区域或活动。",
+  blockedHint: "可在设置中更改区域。",
   corrupt: "此分享链接已损坏，或来自更新版本的规划器。",
   reset: "从新方案开始",
 } as const;

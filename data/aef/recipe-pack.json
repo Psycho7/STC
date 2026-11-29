@@ -3,28 +3,28 @@
   "source": {
     "name": "endfield-calc/factoriolab",
     "sourceRepo": "https://github.com/endfield-calc/factoriolab",
-    "sourceCommit": "0a3bb78eea8339177f1b3ba1d16f60ccef78902c",
-    "gameVersion": "v1.5.3",
-    "extractedAt": "2026-09-19T10:18:49.692Z"
+    "sourceCommit": "b2ca7b3c56274ffd447615482e8853fc0ab81ccd",
+    "gameVersion": "v1.7.2",
+    "extractedAt": "2026-11-29T03:16:45.368Z"
   },
   "sources": [
     {
       "vendor": "endfield-calc",
       "name": "endfield-calc/factoriolab",
       "sourceRepo": "https://github.com/endfield-calc/factoriolab",
-      "sourceCommit": "0a3bb78eea8339177f1b3ba1d16f60ccef78902c",
-      "gameVersion": "v1.5.3",
-      "extractedAt": "2026-09-19T10:18:49.692Z"
+      "sourceCommit": "b2ca7b3c56274ffd447615482e8853fc0ab81ccd",
+      "gameVersion": "v1.7.2",
+      "extractedAt": "2026-11-29T03:16:45.368Z"
     },
     {
       "vendor": "akedata",
       "name": "NagiYume/AKEDatabase",
       "repo": "https://github.com/NagiYume/AKEDatabase",
-      "version": "1.5.3@10024360-6",
-      "hotfixVersion": "10024360-6",
-      "publishedAt": "2026-09-08T05:34:51.667413+00:00",
-      "snapshotDate": "2026-09-19",
-      "tableCfgPath": "public/1.5.3/10024360-6/TableCfg"
+      "version": "1.7.2@12190603-5",
+      "hotfixVersion": "12190603-5",
+      "publishedAt": "2026-11-27T10:03:21+08:00",
+      "snapshotDate": "2026-11-27",
+      "tableCfgPath": "public/1.7.2/12190603-5/TableCfg"
     }
   ],
   "categories": [
@@ -576,6 +576,16 @@
       "stack": 50
     },
     {
+      "id": "iron_bottle-liquid_water",
+      "name": "蓝铁瓶(清水)",
+      "category": "material",
+      "icon": "iron_bottle-liquid_water",
+      "row": 4,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
       "id": "iron_bottle-liquid_plant_grass_1",
       "name": "蓝铁瓶(锦草溶液)",
       "category": "material",
@@ -704,6 +714,76 @@
       "stack": 50
     },
     {
+      "id": "copper_ming",
+      "name": "明状赤铜",
+      "category": "material",
+      "icon": "copper_ming",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_hui",
+      "name": "晦状赤铜",
+      "category": "material",
+      "icon": "copper_hui",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_enr_heng",
+      "name": "衡铜",
+      "category": "material",
+      "icon": "copper_enr_heng",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_bright",
+      "name": "辉铜",
+      "category": "material",
+      "icon": "copper_bright",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_ming_cmpt",
+      "name": "明状赤铜零件",
+      "category": "material",
+      "icon": "copper_ming_cmpt",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_hui_cmpt",
+      "name": "晦状赤铜零件",
+      "category": "material",
+      "icon": "copper_hui_cmpt",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_bright_cmpt",
+      "name": "辉铜零件",
+      "category": "material",
+      "icon": "copper_bright_cmpt",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
       "id": "liquid_copper",
       "name": "赤铜溶液",
       "category": "material",
@@ -744,6 +824,33 @@
       "name": "气态灼铜",
       "category": "material",
       "icon": "gas_copper_enr2",
+      "row": 6,
+      "raw": false,
+      "transportKind": "gas"
+    },
+    {
+      "id": "gas_copper_enr_heng",
+      "name": "气态衡铜",
+      "category": "material",
+      "icon": "gas_copper_enr_heng",
+      "row": 6,
+      "raw": false,
+      "transportKind": "gas"
+    },
+    {
+      "id": "gas_copper_bright_clear",
+      "name": "清型辉铜气",
+      "category": "material",
+      "icon": "gas_copper_bright_clear",
+      "row": 6,
+      "raw": false,
+      "transportKind": "gas"
+    },
+    {
+      "id": "gas_copper_bright_turbid",
+      "name": "浊型辉铜气",
+      "category": "material",
+      "icon": "gas_copper_bright_turbid",
       "row": 6,
       "raw": false,
       "transportKind": "gas"
@@ -827,6 +934,36 @@
       "stack": 50
     },
     {
+      "id": "xiranite_ming",
+      "name": "明状息壤",
+      "category": "material",
+      "icon": "xiranite_ming",
+      "row": 7,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "xiranite_hui",
+      "name": "晦状息壤",
+      "category": "material",
+      "icon": "xiranite_hui",
+      "row": 7,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "xiranite_enr_heng",
+      "name": "衡息壤",
+      "category": "material",
+      "icon": "xiranite_enr_heng",
+      "row": 7,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
       "id": "liquid_xiranite_poly",
       "name": "壤晶废液",
       "category": "material",
@@ -890,6 +1027,15 @@
       "transportKind": "gas"
     },
     {
+      "id": "gas_xiranite_enr_heng",
+      "name": "气态衡息壤",
+      "category": "material",
+      "icon": "gas_xiranite_enr_heng",
+      "row": 8,
+      "raw": false,
+      "transportKind": "gas"
+    },
+    {
       "id": "liquid_water",
       "name": "清水",
       "category": "material",
@@ -933,6 +1079,46 @@
       "row": 8,
       "raw": true,
       "transportKind": "gas"
+    },
+    {
+      "id": "gasjar_copper_gas_copper_enr_heng",
+      "name": "赤铜耐压罐(气态衡铜)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_enr_heng",
+      "row": 9,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "gasjar_copper_gas_xiranite_enr_heng",
+      "name": "赤铜耐压罐(气态衡息壤)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_xiranite_enr_heng",
+      "row": 9,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "gasjar_copper_gas_copper_bright_clear",
+      "name": "赤铜耐压罐(清型辉铜气)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_bright_clear",
+      "row": 9,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "gasjar_copper_gas_copper_bright_turbid",
+      "name": "赤铜耐压罐(浊型辉铜气)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_bright_turbid",
+      "row": 9,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
     },
     {
       "id": "bottled_food_1",
@@ -1155,11 +1341,51 @@
       "stack": 50
     },
     {
+      "id": "proc_battery_6",
+      "name": "高容武陵电池",
+      "category": "product",
+      "icon": "proc_battery_6",
+      "row": 3,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
       "id": "proc_bomb_1",
       "name": "工业爆炸物",
       "category": "product",
       "icon": "proc_bomb_1",
       "row": 4,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_xiranite_ming",
+      "name": "铜封明壤元件",
+      "category": "product",
+      "icon": "copper_xiranite_ming",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_xiranite_hui",
+      "name": "铜封重装组件",
+      "category": "product",
+      "icon": "copper_xiranite_hui",
+      "row": 5,
+      "raw": false,
+      "transportKind": "belt",
+      "stack": 50
+    },
+    {
+      "id": "copper_bright_cube",
+      "name": "辉铜能量块",
+      "category": "product",
+      "icon": "copper_bright_cube",
+      "row": 5,
       "raw": false,
       "transportKind": "belt",
       "stack": 50
@@ -1183,127 +1409,6 @@
       "raw": false,
       "transportKind": "belt",
       "stack": 50000000
-    },
-    {
-      "id": "activity_xiranite_lung",
-      "name": "息壤龙泡泡",
-      "category": "activity",
-      "icon": "activity_xiranite_lung",
-      "row": 0,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_lung",
-      "name": "重息壤龙泡泡",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_lung",
-      "row": 0,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_nugget",
-      "name": "实验息壤块",
-      "category": "activity",
-      "icon": "activity_xiranite_nugget",
-      "row": 1,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_box",
-      "name": "实验龙泡泡外壳",
-      "category": "activity",
-      "icon": "activity_xiranite_box",
-      "row": 1,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_xiranite_tool",
-      "name": "实验铜骨骼",
-      "category": "activity",
-      "icon": "activity_copper_xiranite_tool",
-      "row": 1,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_gas",
-      "name": "实验息壤铜气",
-      "category": "activity",
-      "icon": "activity_copper_poly_gas",
-      "row": 2,
-      "raw": false,
-      "transportKind": "gas",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly",
-      "name": "实验息壤铜锭",
-      "category": "activity",
-      "icon": "activity_copper_poly",
-      "row": 2,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_cmpt",
-      "name": "实验息壤铜零件",
-      "category": "activity",
-      "icon": "activity_copper_poly_cmpt",
-      "row": 2,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_nugget",
-      "name": "实验重息壤块",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_nugget",
-      "row": 2,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_tool",
-      "name": "实验息壤铜骨骼",
-      "category": "activity",
-      "icon": "activity_copper_poly_tool",
-      "row": 2,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_box",
-      "name": "实验龙泡泡重壳",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_box",
-      "row": 2,
-      "raw": false,
-      "transportKind": "belt",
-      "stack": 50,
-      "event": "v1.5"
     },
     {
       "id": "domain_key_tundra",
@@ -1340,22 +1445,6 @@
       ]
     },
     {
-      "id": "dismantler_1",
-      "name": "拆解机",
-      "icon": "dismantler_1",
-      "speed": 1,
-      "powerType": "electric",
-      "powerKw": 20,
-      "hideRate": false,
-      "size": [
-        6,
-        4
-      ],
-      "locations": [
-        "jinlong"
-      ]
-    },
-    {
       "id": "filling_pd_mc_1",
       "name": "灌装机",
       "icon": "filling_pd_mc_1",
@@ -1366,6 +1455,126 @@
       "size": [
         6,
         4
+      ]
+    },
+    {
+      "id": "formation_magic_heng_1",
+      "name": "1阶阵列·衡",
+      "icon": "formation_magic_heng_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_heng_2",
+      "name": "2阶阵列·衡",
+      "icon": "formation_magic_heng_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_1",
+      "name": "1阶阵列·晦",
+      "icon": "formation_magic_hui_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_2",
+      "name": "2阶阵列·晦",
+      "icon": "formation_magic_hui_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_3",
+      "name": "3阶阵列·晦",
+      "icon": "formation_magic_hui_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_4",
+      "name": "4阶阵列·晦",
+      "icon": "formation_magic_hui_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_1",
+      "name": "1阶阵列·明",
+      "icon": "formation_magic_ming_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_2",
+      "name": "2阶阵列·明",
+      "icon": "formation_magic_ming_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_3",
+      "name": "3阶阵列·明",
+      "icon": "formation_magic_ming_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_4",
+      "name": "4阶阵列·明",
+      "icon": "formation_magic_ming_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 0,
+      "hideRate": false,
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -1440,7 +1649,7 @@
     },
     {
       "id": "liquid_cleaner_1",
-      "name": "废水处理机",
+      "name": "废料处理机",
       "icon": "liquid_cleaner_1",
       "speed": 1,
       "powerType": "electric",
@@ -1478,6 +1687,22 @@
       "powerType": "electric",
       "powerKw": 0,
       "hideRate": false,
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "magic_balancer_1",
+      "name": "平衡炉",
+      "icon": "magic_balancer_1",
+      "speed": 1,
+      "powerType": "electric",
+      "powerKw": 50,
+      "hideRate": false,
+      "size": [
+        5,
+        5
+      ],
       "locations": [
         "jinlong"
       ]
@@ -1663,7 +1888,7 @@
       ]
     },
     {
-      "id": "settlement-jinlong",
+      "id": "settlement-jinlong_coupon",
       "name": "据点供货(武陵)",
       "icon": "jinlong",
       "speed": 1,
@@ -1675,33 +1900,9 @@
       ]
     },
     {
-      "id": "settlement-jinlong_coupon",
-      "name": "据点供货(武陵)",
-      "icon": "jinlong_coupon",
-      "speed": 1,
-      "powerType": "electric",
-      "powerKw": 0,
-      "hideRate": true,
-      "locations": [
-        "jinlong"
-      ]
-    },
-    {
-      "id": "settlement-tundra",
-      "name": "据点供货(四号谷地)",
-      "icon": "tundra",
-      "speed": 1,
-      "powerType": "electric",
-      "powerKw": 0,
-      "hideRate": true,
-      "locations": [
-        "tundra"
-      ]
-    },
-    {
       "id": "settlement-tundra_coupon",
       "name": "据点供货(四号谷地)",
-      "icon": "tundra_coupon",
+      "icon": "tundra",
       "speed": 1,
       "powerType": "electric",
       "powerKw": 0,
@@ -3397,6 +3598,36 @@
       ]
     },
     {
+      "id": "iron_bottle-liquid_water",
+      "name": "蓝铁瓶(清水)",
+      "category": "material",
+      "icon": "iron_bottle-liquid_water",
+      "row": 4,
+      "time": 2,
+      "in": [
+        {
+          "item": "iron_bottle",
+          "qty": 1
+        },
+        {
+          "item": "liquid_water",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "iron_bottle-liquid_water",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "filling_pd_mc_1"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
       "id": "iron_bottle-liquid_plant_grass_1",
       "name": "蓝铁瓶(锦草溶液)",
       "category": "material",
@@ -3892,6 +4123,187 @@
       ]
     },
     {
+      "id": "magic_balancer_1-copper_enr",
+      "name": "赫铜块(平衡炉)",
+      "category": "material",
+      "icon": "7HEZZXQXi",
+      "row": 5,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_ming",
+          "qty": 10
+        },
+        {
+          "item": "copper_hui",
+          "qty": 10
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_enr",
+          "qty": 5
+        }
+      ],
+      "producers": [
+        "magic_balancer_1"
+      ]
+    },
+    {
+      "id": "phase_trans_2-copper_enr_heng",
+      "name": "衡铜(固气转化机)",
+      "category": "material",
+      "icon": "BdMxTKvQP",
+      "row": 5,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_copper_enr_heng",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_enr_heng",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
+        }
+      ]
+    },
+    {
+      "id": "magic_balancer_1-copper_bright",
+      "name": "辉铜(平衡炉)",
+      "category": "material",
+      "icon": "JvK4hAcOl",
+      "row": 5,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 10
+        },
+        {
+          "item": "copper_enr_heng",
+          "qty": 10
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_bright",
+          "qty": 5
+        }
+      ],
+      "producers": [
+        "magic_balancer_1"
+      ]
+    },
+    {
+      "id": "phase_trans_2-copper_bright",
+      "name": "辉铜(固气转化机)",
+      "category": "material",
+      "icon": "SKXdzSG5F",
+      "row": 5,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_copper_bright_clear",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_bright",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
+        }
+      ]
+    },
+    {
+      "id": "copper_ming_cmpt",
+      "name": "明状赤铜零件",
+      "category": "material",
+      "icon": "copper_ming_cmpt",
+      "row": 5,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_ming",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_ming_cmpt",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "cmpt_mc_1"
+      ]
+    },
+    {
+      "id": "copper_hui_cmpt",
+      "name": "晦状赤铜零件",
+      "category": "material",
+      "icon": "copper_hui_cmpt",
+      "row": 5,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_hui",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_hui_cmpt",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "cmpt_mc_1"
+      ]
+    },
+    {
+      "id": "copper_bright_cmpt",
+      "name": "辉铜零件",
+      "category": "material",
+      "icon": "copper_bright_cmpt",
+      "row": 5,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_bright",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_bright_cmpt",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "cmpt_mc_1"
+      ]
+    },
+    {
       "id": "liquid_copper",
       "name": "赤铜溶液",
       "category": "material",
@@ -4233,6 +4645,171 @@
       ]
     },
     {
+      "id": "phase_trans_2-gas_copper_enr_heng",
+      "name": "气态衡铜(固气转化机)",
+      "category": "material",
+      "icon": "FVD_V1gkz",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_enr_heng",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "gas_copper_enr_heng",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
+        }
+      ]
+    },
+    {
+      "id": "phase_trans_2-gas_xiranite_enr_heng",
+      "name": "气态衡息壤(固气转化机)",
+      "category": "material",
+      "icon": "3yH_sUEon",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "gas_xiranite_enr_heng",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
+        }
+      ]
+    },
+    {
+      "id": "gas_copper_bright_clear",
+      "name": "清型辉铜气",
+      "category": "material",
+      "icon": "gas_copper_bright_clear",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_copper_enr_heng",
+          "qty": 1
+        },
+        {
+          "item": "gas_xiranite_enr_heng",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "gas_copper_bright_clear",
+          "qty": 1
+        },
+        {
+          "item": "gas_copper_bright_turbid",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "gas_reactor_1"
+      ]
+    },
+    {
+      "id": "gas_copper_bright_clear-purifier",
+      "name": "清型辉铜气(提纯机)",
+      "category": "material",
+      "icon": "--fy8JitE",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_copper_bright_turbid",
+          "qty": 2
+        },
+        {
+          "item": "filter_core",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "gas_copper_bright_clear",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "liquid_purifier_1"
+      ]
+    },
+    {
+      "id": "liquid_cleaner_1-gas_copper_bright_turbid",
+      "name": "废料处理机(浊型辉铜气)",
+      "category": "material",
+      "icon": "3H826tx7z",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_copper_bright_turbid",
+          "qty": 1
+        }
+      ],
+      "out": [],
+      "producers": [
+        "liquid_cleaner_1"
+      ],
+      "usage": 50,
+      "cost": -1
+    },
+    {
+      "id": "phase_trans_2-gas_copper_bright_clear",
+      "name": "清型辉铜气(固气转化机)",
+      "category": "material",
+      "icon": "XvL38FqFc",
+      "row": 6,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_bright",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "gas_copper_bright_clear",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
+        }
+      ]
+    },
+    {
       "id": "xiranite_powder-carbon_mtl",
       "name": "息壤(碳块)",
       "category": "material",
@@ -4401,6 +4978,62 @@
         {
           "item": "gas_xiranite",
           "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "magic_balancer_1-xiranite_enr_powder",
+      "name": "重息壤(平衡炉)",
+      "category": "material",
+      "icon": "UhyW4h2jl",
+      "row": 7,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_ming",
+          "qty": 5
+        },
+        {
+          "item": "xiranite_hui",
+          "qty": 5
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_enr_powder",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "magic_balancer_1"
+      ]
+    },
+    {
+      "id": "phase_trans_2-xiranite_enr_heng",
+      "name": "衡息壤(固气转化机)",
+      "category": "material",
+      "icon": "3XnGkDb8n",
+      "row": 7,
+      "time": 2,
+      "in": [
+        {
+          "item": "gas_xiranite_enr_heng",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 2
+        }
+      ],
+      "producers": [
+        "phase_trans_2"
+      ],
+      "catalyst": [
+        {
+          "item": "gas_xiranite",
+          "qty": 0.2
         }
       ]
     },
@@ -4907,6 +5540,706 @@
       ]
     },
     {
+      "id": "formation_magic_ming_item_copper_ming_1",
+      "name": "明状赤铜 (20%)",
+      "category": "material",
+      "icon": "copper_ming",
+      "row": 9,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.2
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_ming",
+          "qty": 0.2
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_copper_ming_2",
+      "name": "明状赤铜 (40%)",
+      "category": "material",
+      "icon": "copper_ming",
+      "row": 9,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_ming",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_copper_ming_3",
+      "name": "明状赤铜 (60%)",
+      "category": "material",
+      "icon": "copper_ming",
+      "row": 9,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.6
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_ming",
+          "qty": 0.6
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_3"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_copper_ming_4",
+      "name": "明状赤铜 (100%)",
+      "category": "material",
+      "icon": "copper_ming",
+      "row": 9,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_ming",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_4"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_copper_hui_1",
+      "name": "晦状赤铜 (20%)",
+      "category": "material",
+      "icon": "copper_hui",
+      "row": 10,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.2
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_hui",
+          "qty": 0.2
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_copper_hui_2",
+      "name": "晦状赤铜 (40%)",
+      "category": "material",
+      "icon": "copper_hui",
+      "row": 10,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_hui",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_copper_hui_3",
+      "name": "晦状赤铜 (60%)",
+      "category": "material",
+      "icon": "copper_hui",
+      "row": 10,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.6
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_hui",
+          "qty": 0.6
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_3"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_copper_hui_4",
+      "name": "晦状赤铜 (100%)",
+      "category": "material",
+      "icon": "copper_hui",
+      "row": 10,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_hui",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_4"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_heng_item_copper_enr_heng_1",
+      "name": "衡铜 (40%)",
+      "category": "material",
+      "icon": "copper_enr_heng",
+      "row": 11,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_enr_heng",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_heng_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_heng_item_copper_enr_heng_2",
+      "name": "衡铜 (80%)",
+      "category": "material",
+      "icon": "copper_enr_heng",
+      "row": 11,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_nugget",
+          "qty": 0.8
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_enr_heng",
+          "qty": 0.8
+        }
+      ],
+      "producers": [
+        "formation_magic_heng_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_xiranite_ming_1",
+      "name": "明状息壤 (20%)",
+      "category": "material",
+      "icon": "xiranite_ming",
+      "row": 12,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.2
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_ming",
+          "qty": 0.2
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_xiranite_ming_2",
+      "name": "明状息壤 (40%)",
+      "category": "material",
+      "icon": "xiranite_ming",
+      "row": 12,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_ming",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_xiranite_ming_3",
+      "name": "明状息壤 (60%)",
+      "category": "material",
+      "icon": "xiranite_ming",
+      "row": 12,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.6
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_ming",
+          "qty": 0.6
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_3"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_ming_item_xiranite_ming_4",
+      "name": "明状息壤 (100%)",
+      "category": "material",
+      "icon": "xiranite_ming",
+      "row": 12,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_ming",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "formation_magic_ming_4"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_xiranite_hui_1",
+      "name": "晦状息壤 (20%)",
+      "category": "material",
+      "icon": "xiranite_hui",
+      "row": 13,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.2
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_hui",
+          "qty": 0.2
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_xiranite_hui_2",
+      "name": "晦状息壤 (40%)",
+      "category": "material",
+      "icon": "xiranite_hui",
+      "row": 13,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_hui",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_xiranite_hui_3",
+      "name": "晦状息壤 (60%)",
+      "category": "material",
+      "icon": "xiranite_hui",
+      "row": 13,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.6
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_hui",
+          "qty": 0.6
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_3"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_hui_item_xiranite_hui_4",
+      "name": "晦状息壤 (100%)",
+      "category": "material",
+      "icon": "xiranite_hui",
+      "row": 13,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_hui",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "formation_magic_hui_4"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_heng_item_xiranite_enr_heng_1",
+      "name": "衡息壤 (40%)",
+      "category": "material",
+      "icon": "xiranite_enr_heng",
+      "row": 14,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.4
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 0.4
+        }
+      ],
+      "producers": [
+        "formation_magic_heng_1"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "formation_magic_heng_item_xiranite_enr_heng_2",
+      "name": "衡息壤 (80%)",
+      "category": "material",
+      "icon": "xiranite_enr_heng",
+      "row": 14,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_powder",
+          "qty": 0.8
+        }
+      ],
+      "out": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 0.8
+        }
+      ],
+      "producers": [
+        "formation_magic_heng_2"
+      ],
+      "locations": [
+        "jinlong"
+      ],
+      "flags": [
+        "formation"
+      ]
+    },
+    {
+      "id": "gasjar_copper_gas_copper_enr_heng",
+      "name": "赤铜耐压罐(气态衡铜)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_enr_heng",
+      "row": 15,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_jar",
+          "qty": 1
+        },
+        {
+          "item": "gas_copper_enr_heng",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "gasjar_copper_gas_copper_enr_heng",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "filling_pd_mc_1"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "gasjar_copper_gas_xiranite_enr_heng",
+      "name": "赤铜耐压罐(气态衡息壤)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_xiranite_enr_heng",
+      "row": 15,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_jar",
+          "qty": 1
+        },
+        {
+          "item": "gas_xiranite_enr_heng",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "gasjar_copper_gas_xiranite_enr_heng",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "filling_pd_mc_1"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "gasjar_copper_gas_copper_bright_clear",
+      "name": "赤铜耐压罐(清型辉铜气)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_bright_clear",
+      "row": 15,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_jar",
+          "qty": 1
+        },
+        {
+          "item": "gas_copper_bright_clear",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "gasjar_copper_gas_copper_bright_clear",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "filling_pd_mc_1"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "gasjar_copper_gas_copper_bright_turbid",
+      "name": "赤铜耐压罐(浊型辉铜气)",
+      "category": "material",
+      "icon": "gasjar_copper_gas_copper_bright_turbid",
+      "row": 15,
+      "time": 2,
+      "in": [
+        {
+          "item": "copper_jar",
+          "qty": 1
+        },
+        {
+          "item": "gas_copper_bright_turbid",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "gasjar_copper_gas_copper_bright_turbid",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "filling_pd_mc_1"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
       "id": "gas_inert",
       "name": "惰气",
       "category": "material",
@@ -4950,7 +6283,7 @@
     },
     {
       "id": "liquid_cleaner_1-sewage",
-      "name": "废水处理机(污水)",
+      "name": "废料处理机(污水)",
       "category": "material",
       "icon": "gMs3wV6Mc",
       "row": 999,
@@ -4970,7 +6303,7 @@
     },
     {
       "id": "liquid_cleaner_1-xiranite_lowpoly",
-      "name": "废水处理机(惰性壤晶废液)",
+      "name": "废料处理机(惰性壤晶废液)",
       "category": "material",
       "icon": "LIU8uRWtP",
       "row": 999,
@@ -4990,7 +6323,7 @@
     },
     {
       "id": "liquid_cleaner_1-xiranite_poly",
-      "name": "废水处理机(壤晶废液)",
+      "name": "废料处理机(壤晶废液)",
       "category": "material",
       "icon": "MZA0Aj7xM",
       "row": 999,
@@ -5650,6 +6983,33 @@
       ]
     },
     {
+      "id": "proc_battery_6",
+      "name": "高容武陵电池",
+      "category": "product",
+      "icon": "proc_battery_6",
+      "row": 3,
+      "time": 10,
+      "in": [
+        {
+          "item": "xiranite_enr_heng",
+          "qty": 5
+        },
+        {
+          "item": "originium_enr_powder",
+          "qty": 20
+        }
+      ],
+      "out": [
+        {
+          "item": "proc_battery_6",
+          "qty": 1
+        }
+      ],
+      "producers": [
+        "tools_asm_mc_1"
+      ]
+    },
+    {
       "id": "proc_bomb_1",
       "name": "工业爆炸物",
       "category": "product",
@@ -5670,6 +7030,87 @@
         {
           "item": "proc_bomb_1",
           "qty": 1
+        }
+      ],
+      "producers": [
+        "tools_asm_mc_1"
+      ]
+    },
+    {
+      "id": "copper_xiranite_ming",
+      "name": "铜封明壤元件",
+      "category": "product",
+      "icon": "copper_xiranite_ming",
+      "row": 5,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_ming_cmpt",
+          "qty": 10
+        },
+        {
+          "item": "xiranite_ming",
+          "qty": 5
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_xiranite_ming",
+          "qty": 5
+        }
+      ],
+      "producers": [
+        "tools_asm_mc_1"
+      ]
+    },
+    {
+      "id": "copper_xiranite_hui",
+      "name": "铜封重装组件",
+      "category": "product",
+      "icon": "copper_xiranite_hui",
+      "row": 5,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_hui_cmpt",
+          "qty": 15
+        },
+        {
+          "item": "xiranite_enr_powder",
+          "qty": 2
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_xiranite_hui",
+          "qty": 5
+        }
+      ],
+      "producers": [
+        "tools_asm_mc_1"
+      ]
+    },
+    {
+      "id": "copper_bright_cube",
+      "name": "辉铜能量块",
+      "category": "product",
+      "icon": "copper_bright_cube",
+      "row": 5,
+      "time": 10,
+      "in": [
+        {
+          "item": "copper_bright_cmpt",
+          "qty": 5
+        },
+        {
+          "item": "originium_enr_powder",
+          "qty": 5
+        }
+      ],
+      "out": [
+        {
+          "item": "copper_bright_cube",
+          "qty": 5
         }
       ],
       "producers": [
@@ -5789,6 +7230,25 @@
         "power_sta_1"
       ],
       "usage": -3200
+    },
+    {
+      "id": "power_proc_battery_6",
+      "name": "发电(高容武陵电池)",
+      "category": "gen-power",
+      "icon": "4FB5yychN",
+      "row": 2,
+      "time": 40,
+      "in": [
+        {
+          "item": "proc_battery_6",
+          "qty": 1
+        }
+      ],
+      "out": [],
+      "producers": [
+        "power_sta_1"
+      ],
+      "usage": -6400
     },
     {
       "id": "tundra_coupon-crystal_shell",
@@ -6493,390 +7953,6 @@
       "cost": 30
     },
     {
-      "id": "jinlong_coupon-activity_xiranite_lung",
-      "name": "武陵调度券(息壤龙泡泡)",
-      "category": "settlement",
-      "icon": "DxQbkoaDm",
-      "row": 4,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_xiranite_lung",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "jinlong_coupon",
-          "qty": 100
-        }
-      ],
-      "producers": [
-        "settlement-jinlong_coupon"
-      ],
-      "flags": [
-        "hideProducer"
-      ],
-      "cost": 30,
-      "event": "v1.5"
-    },
-    {
-      "id": "jinlong_coupon-activity_xiranite_enr_lung",
-      "name": "武陵调度券(重息壤龙泡泡)",
-      "category": "settlement",
-      "icon": "nvQgypPJO",
-      "row": 4,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_xiranite_enr_lung",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "jinlong_coupon",
-          "qty": 200
-        }
-      ],
-      "producers": [
-        "settlement-jinlong_coupon"
-      ],
-      "flags": [
-        "hideProducer"
-      ],
-      "cost": 30,
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_lung",
-      "name": "息壤龙泡泡",
-      "category": "activity",
-      "icon": "activity_xiranite_lung",
-      "row": 0,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_xiranite_box",
-          "qty": 5
-        },
-        {
-          "item": "activity_copper_xiranite_tool",
-          "qty": 5
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_lung",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "tools_asm_mc_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_lung",
-      "name": "重息壤龙泡泡",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_lung",
-      "row": 0,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_xiranite_enr_box",
-          "qty": 1
-        },
-        {
-          "item": "activity_copper_poly_tool",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_enr_lung",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "tools_asm_mc_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_nugget",
-      "name": "实验息壤块",
-      "category": "activity",
-      "icon": "activity_xiranite_nugget",
-      "row": 1,
-      "time": 2,
-      "in": [
-        {
-          "item": "xiranite_powder",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_nugget",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "furnance_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_box",
-      "name": "实验龙泡泡外壳",
-      "category": "activity",
-      "icon": "activity_xiranite_box",
-      "row": 1,
-      "time": 2,
-      "in": [
-        {
-          "item": "activity_xiranite_nugget",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_box",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "shaper_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_xiranite_tool",
-      "name": "实验铜骨骼",
-      "category": "activity",
-      "icon": "activity_copper_xiranite_tool",
-      "row": 1,
-      "time": 2,
-      "in": [
-        {
-          "item": "copper_cmpt",
-          "qty": 4
-        },
-        {
-          "item": "xiranite_powder",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_xiranite_tool",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "tools_asm_mc_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_gas",
-      "name": "实验息壤铜气",
-      "category": "activity",
-      "icon": "InN_zV0Bo",
-      "row": 2,
-      "time": 2,
-      "in": [
-        {
-          "item": "gas_copper",
-          "qty": 2
-        },
-        {
-          "item": "gas_xiranite",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_poly_gas",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "gas_reactor_1"
-      ],
-      "environment": "stable",
-      "event": "v1.5"
-    },
-    {
-      "id": "phase_trans_2-activity_copper_poly_gas",
-      "name": "实验息壤铜气(固气转化机)",
-      "category": "activity",
-      "icon": "mokYxBo_D",
-      "row": 2,
-      "time": 2,
-      "in": [
-        {
-          "item": "activity_copper_poly",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_poly_gas",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "phase_trans_2"
-      ],
-      "catalyst": [
-        {
-          "item": "gas_xiranite",
-          "qty": 0.2
-        }
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "phase_trans_2-activity_copper_poly",
-      "name": "实验息壤铜锭(固气转化机)",
-      "category": "activity",
-      "icon": "hOwR0Jem2",
-      "row": 2,
-      "time": 2,
-      "in": [
-        {
-          "item": "activity_copper_poly_gas",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_poly",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "phase_trans_2"
-      ],
-      "catalyst": [
-        {
-          "item": "gas_xiranite",
-          "qty": 0.2
-        }
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_cmpt",
-      "name": "实验息壤铜零件",
-      "category": "activity",
-      "icon": "activity_copper_poly_cmpt",
-      "row": 2,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_copper_poly",
-          "qty": 5
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_poly_cmpt",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "cmpt_mc_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_nugget",
-      "name": "实验重息壤块",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_nugget",
-      "row": 2,
-      "time": 10,
-      "in": [
-        {
-          "item": "xiranite_enr_powder",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_enr_nugget",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "furnance_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_copper_poly_tool",
-      "name": "实验息壤铜骨骼",
-      "category": "activity",
-      "icon": "activity_copper_poly_tool",
-      "row": 2,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_copper_poly_cmpt",
-          "qty": 1
-        },
-        {
-          "item": "xiranite_enr_powder",
-          "qty": 1
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_copper_poly_tool",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "tools_asm_mc_1"
-      ],
-      "event": "v1.5"
-    },
-    {
-      "id": "activity_xiranite_enr_box",
-      "name": "实验龙泡泡重壳",
-      "category": "activity",
-      "icon": "activity_xiranite_enr_box",
-      "row": 2,
-      "time": 10,
-      "in": [
-        {
-          "item": "activity_xiranite_enr_nugget",
-          "qty": 1
-        },
-        {
-          "item": "gas_inert",
-          "qty": 5
-        }
-      ],
-      "out": [
-        {
-          "item": "activity_xiranite_enr_box",
-          "qty": 1
-        }
-      ],
-      "producers": [
-        "shaper_1"
-      ],
-      "locations": [
-        "jinlong"
-      ],
-      "event": "v1.5"
-    },
-    {
       "id": "transfer_tundra_bottled_food_1",
       "name": "柑实罐头",
       "category": "__domain_transfer",
@@ -6897,6 +7973,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -6920,6 +7999,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -6943,6 +8025,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -6966,6 +8051,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -6989,6 +8077,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7012,6 +8103,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7035,6 +8129,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7058,6 +8155,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7081,6 +8181,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7104,6 +8207,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7127,6 +8233,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7150,6 +8259,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7173,6 +8285,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7196,6 +8311,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7219,6 +8337,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7242,6 +8363,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7265,6 +8389,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7288,6 +8415,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7311,6 +8441,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7334,6 +8467,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7357,6 +8493,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7380,6 +8519,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7403,6 +8545,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7426,6 +8571,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7449,6 +8597,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7472,6 +8623,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7495,6 +8649,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7518,6 +8675,35 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "transfer_tundra_iron_ore",
+      "name": "蓝铁矿",
+      "category": "__domain_transfer",
+      "icon": "iron_ore",
+      "row": 999,
+      "time": 3600,
+      "in": [
+        {
+          "item": "domain_key_tundra",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "iron_ore",
+          "qty": 1500
+        }
+      ],
+      "producers": [
+        "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7541,6 +8727,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7564,6 +8753,35 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "transfer_tundra_originium_ore",
+      "name": "源矿",
+      "category": "__domain_transfer",
+      "icon": "originium_ore",
+      "row": 999,
+      "time": 3600,
+      "in": [
+        {
+          "item": "domain_key_tundra",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "originium_ore",
+          "qty": 1500
+        }
+      ],
+      "producers": [
+        "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7587,6 +8805,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7610,6 +8831,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7633,6 +8857,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7656,6 +8883,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7679,6 +8909,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7702,6 +8935,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7725,6 +8961,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7748,6 +8987,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7771,6 +9013,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7794,6 +9039,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7817,6 +9065,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7840,6 +9091,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7863,6 +9117,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7886,6 +9143,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7909,6 +9169,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7932,6 +9195,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7955,6 +9221,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -7978,6 +9247,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8001,6 +9273,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8024,6 +9299,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8047,6 +9325,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8070,6 +9351,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8093,6 +9377,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8116,6 +9403,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8139,6 +9429,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8162,6 +9455,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8185,6 +9481,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8208,6 +9507,9 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     },
     {
@@ -8231,6 +9533,35 @@
       ],
       "producers": [
         "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
+      ]
+    },
+    {
+      "id": "transfer_tundra_quartz_sand",
+      "name": "紫晶矿",
+      "category": "__domain_transfer",
+      "icon": "quartz_sand",
+      "row": 999,
+      "time": 3600,
+      "in": [
+        {
+          "item": "domain_key_tundra",
+          "qty": 1
+        }
+      ],
+      "out": [
+        {
+          "item": "quartz_sand",
+          "qty": 1500
+        }
+      ],
+      "producers": [
+        "__domain_transfer"
+      ],
+      "locations": [
+        "jinlong"
       ]
     }
   ]

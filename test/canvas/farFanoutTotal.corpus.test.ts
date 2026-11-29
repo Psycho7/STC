@@ -72,22 +72,20 @@ const SCENARIO_LIST = [...SCENARIOS, ...extraScenariosFromEnv()];
 const EPS = 1e-6;
 
 // The far-only fan-out trunks of the corpus, by plan and trunk key
-// (`item|unit`). 23 across 9 plans; the other 8 plans have none. Every key but
-// script43-xiranite's `u:class:q:27` is a boundary supply, which is what a
-// far-only fan-out mostly is: a raw input feeding consumers deep in the graph.
+// (`item|unit`). 16 across 9 plans; the other 8 plans have none. Every key is a
+// boundary supply, which is what a far-only fan-out mostly is: a raw input
+// feeding consumers deep in the graph.
 const FAR_ONLY_TRUNKS: Readonly<Record<string, ReadonlyArray<string>>> = {
   "battery5-xiranite": [
     "gas_xiranite|u:cat:gas_xiranite",
     "gas_xiranite|u:in:gas_xiranite",
   ],
-  multi6: ["copper_ore|u:in:copper_ore", "gas_xiranite|u:cat:gas_xiranite"],
+  multi6: ["copper_ore|u:in:copper_ore"],
   script43: [
-    "gas_inert|u:in:gas_inert",
     "gas_xiranite|u:cat:gas_xiranite",
     "gas_xiranite|u:in:gas_xiranite",
   ],
   "coupon-web": [
-    "gas_inert|u:in:gas_inert",
     "gas_xiranite|u:cat:gas_xiranite",
     "gas_xiranite|u:in:gas_xiranite",
   ],
@@ -97,20 +95,14 @@ const FAR_ONLY_TRUNKS: Readonly<Record<string, ReadonlyArray<string>>> = {
     "gas_xiranite|u:in:gas_xiranite",
   ],
   "rot-bottled_food_4": ["iron_ore|u:in:iron_ore"],
-  transmuters: [
-    "gas_xiranite|u:cat:gas_xiranite",
-    "gas_xiranite|u:in:gas_xiranite",
-  ],
+  transmuters: ["gas_xiranite|u:cat:gas_xiranite"],
   "copper-script43": [
-    "gas_inert|u:in:gas_inert",
     "gas_xiranite|u:cat:gas_xiranite",
     "gas_xiranite|u:in:gas_xiranite",
   ],
   "script43-xiranite": [
-    "gas_inert|u:in:gas_inert",
     "gas_xiranite|u:cat:gas_xiranite",
     "gas_xiranite|u:in:gas_xiranite",
-    "xiranite_enr_powder|u:class:q:27",
   ],
 };
 

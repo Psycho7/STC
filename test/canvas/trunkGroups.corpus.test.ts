@@ -21,7 +21,8 @@
 // in `fixtures/trunkGroups/stamp-baseline.json` holds a sha256 per plan over the
 // canonical JSON of each; it was captured by running this file with
 // TRUNK_GROUP_BASELINE=write on the pre-change head, and re-capturing it is the
-// only way to move it.
+// only way to move it. The seven plans the game 1.7 data refresh rerouted were
+// re-captured at that refresh; the other ten entries are the original capture.
 //
 // The corpus is 17 plans: the 15 fixed SCENARIOS plus the two rotating plans,
 // pinned through the fixture rotating.json rather than left to whatever

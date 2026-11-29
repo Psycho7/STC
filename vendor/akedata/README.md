@@ -41,9 +41,9 @@ The versioned directory holds the 14 tables:
 - `WikiDefaultCraftTable` - the craft the site marks as default for each item
   with more than one source.
 
-The files are two-space JSON with LF endings and no trailing newline at EOF
-(git shows `\ No newline at end of file`); that is the served byte stream and
-stays as is. `ItemTable`, `FactoryMachineCraftTable` and
+The files are two-space JSON with LF endings and a trailing LF at EOF; that is
+the served byte stream (the 1.5.3 tables were served without one) and stays as
+is. `ItemTable`, `FactoryMachineCraftTable` and
 `FactoryBuildingTable` carry bare int64 ids beyond the JS safe-integer range;
 readers must quote them before `JSON.parse` (the regex is in #104), which is
 why the snapshot never round-trips through JS.
@@ -109,3 +109,28 @@ version returns 404) and `last-modified` is the new hotfix's publish time.
 | `FactoryFuelItemTable` | 6 | `2986841104fe6f3975d6b8c52ca71030` |
 | `FactoryPowerStationTable` | 1 | `d4dd6142067d41011d911f490ba6cec8` |
 | `WikiDefaultCraftTable` | 9 | `c695b11455bb27513fc14d651edc9f49` |
+
+### 1.7.2@12190603-5, fetched 2026-11-27
+
+Published `2026-11-27T10:03:21+08:00`. Replaces `1.5.3@10024360-6`.
+Every table except `FactoryEnvDisplayTable`, `FactoryFluidConsumeTable`,
+`FactoryFluidPumpInTable`, `FactoryGasMinerTable`, `FactoryMinerTable`,
+`FactoryPowerStationTable` and `FactoryVaporizerTable` changed row count;
+all 14 ETags differ from the previous pin.
+
+| Table | Rows | ETag |
+| --- | --- | --- |
+| `FactoryMachineCraftTable` | 388 | `6e4160c8c96a21a6fca2aa9547e5ef4c` |
+| `FactoryMachineCraftGroupTable` | 29 | `7a2a0fc1a3bf030c31221754b989f49b` |
+| `FactoryBuildingTable` | 136 | `173655c5d0a191d3ad76be4a47042fa2` |
+| `FactoryItemTable` | 683 | `3cfa795ef7750b15b4d99fb80e9ba22d` |
+| `ItemTable` | 3325 | `0ff959bcc9c75f311c64ab895f4f49da` |
+| `FactoryEnvDisplayTable` | 4 | `85703a230b9b1b6b0632f4a809fc5993` |
+| `FactoryVaporizerTable` | 1 | `175cc278fa575ca08898e48c1a0240c3` |
+| `FactoryMinerTable` | 4 | `35373718bc3784ae02b04612ca6f6764` |
+| `FactoryGasMinerTable` | 1 | `c26fafb30b2e127937ba75e55b234215` |
+| `FactoryFluidPumpInTable` | 2 | `7cba51a843c98c607951b05520dbf6e9` |
+| `FactoryFluidConsumeTable` | 1 | `6bd1367680a5473672983cb151690dc1` |
+| `FactoryFuelItemTable` | 7 | `9581de46595328cf375fa363f72ce98a` |
+| `FactoryPowerStationTable` | 1 | `930b3c5f1a141dc66c73c19374437094` |
+| `WikiDefaultCraftTable` | 10 | `f405baf6043530f3588c4c644d1aa9ec` |

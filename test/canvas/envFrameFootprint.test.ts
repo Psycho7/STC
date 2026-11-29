@@ -152,7 +152,7 @@ const DRIFT = {
   dy: 1,
 };
 
-// The gas-web scenario: three environment cards among plain neighbours.
+// The gas-web scenario: two environment cards among plain neighbours.
 const GAS_WEB: ItemTarget[] = [
   { itemId: "gas_xiranite_enr", ratePerSec: { num: "1", denom: "2" } },
   { itemId: "gas_copper_enr2", ratePerSec: { num: "1", denom: "2" } },
@@ -192,9 +192,9 @@ describe("layoutRenderPlan on gas-web: the plate is inside the card box", () => 
   it("keeps every stacked pair of card boxes apart", async () => {
     const cards = await topLevelCards(GAS_WEB);
     const envCards = cards.filter((c) => c.env);
-    // Premise: this plan draws three environment cards with stacked pairs to
+    // Premise: this plan draws two environment cards with stacked pairs to
     // check; without them the clearance assertions below are vacuous.
-    expect(envCards.length).toBe(3);
+    expect(envCards.length).toBe(2);
 
     const EPS = 0.5;
     const violations: string[] = [];

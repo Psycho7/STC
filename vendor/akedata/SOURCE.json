@@ -2,10 +2,10 @@
   "name": "NagiYume/AKEDatabase",
   "repo": "https://github.com/NagiYume/AKEDatabase",
   "manifestUrl": "https://data.akedata.wiki/manifest.json",
-  "version": "1.5.3@10024360-6",
-  "gameVersion": "1.5.3",
-  "hotfixVersion": "10024360-6",
-  "tableCfgPath": "public/1.5.3/10024360-6/TableCfg",
-  "publishedAt": "2026-09-08T05:34:51.667413+00:00",
-  "snapshotDate": "2026-09-19"
+  "version": "1.7.2@12190603-5",
+  "gameVersion": "1.7.2",
+  "hotfixVersion": "12190603-5",
+  "tableCfgPath": "public/1.7.2/12190603-5/TableCfg",
+  "publishedAt": "2026-11-27T10:03:21+08:00",
+  "snapshotDate": "2026-11-27"
 }

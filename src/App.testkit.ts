@@ -5,19 +5,19 @@
 import { fireEvent } from "@testing-library/react";
 import { defaultPlan, type Plan } from "./data/plan";
 import { pack } from "./data/load";
+import { EVENT_LUNG } from "./data/event-cohort.testkit";
 import {
   AREA_STORAGE_KEY,
   EVENT_COHORT_OVERRIDES_STORAGE_KEY,
 } from "./data/storage-keys";
 
-// The lung is v1.5 event content whose only producer is the event recipe of
-// the same id: with the cohort on it solves through that recipe, with it off
-// the target has no available producer at all.
+// The fixture lung is v1.5 event content whose only producer is the event
+// recipe of the same id: with the cohort on it solves through that recipe, with
+// it off the target has no available producer at all. Only suites that mock
+// ./data/load with withEventCohort carry the item; the shipped pack does not.
 export const LUNG_PLAN: Plan = {
   ...defaultPlan(pack),
-  targets: [
-    { itemId: "activity_xiranite_lung", ratePerSec: { num: "1", denom: "1" } },
-  ],
+  targets: [{ itemId: EVENT_LUNG, ratePerSec: { num: "1", denom: "1" } }],
 };
 
 // Solves in full under either area, so it can stand as a drawn plan.

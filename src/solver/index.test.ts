@@ -13,8 +13,15 @@ import {
 } from "./corpus";
 import { solveForRender } from "../pipeline/solveForRender";
 import { checkRenderPlan } from "../pipeline/render/invariants";
-import { makePack, withoutGasMachines } from "./closed-form-fixtures";
+import { makePack, withLegacyRoutesOnly } from "./closed-form-fixtures";
 import { pack } from "../data/load";
+import {
+  EVENT_BOX,
+  EVENT_COHORT,
+  EVENT_LUNG,
+  EVENT_TOOL,
+  withEventCohort,
+} from "../data/event-cohort.testkit";
 import type { ItemTarget } from "../data/targets";
 import type { RecipePack } from "@aef/schema";
 import type { LpResult } from "./lp";
@@ -25,7 +32,7 @@ import { VALIDATE_ENV_VAR } from "../util/dev-asserts";
 // a gas chain, displacing the water-fed main+purifier producers. The
 // two-producer coexistence witness below solves against a pack without the
 // gas-machine recipes to keep that plan (upstream recipes are unchanged).
-const legacyPack: RecipePack = withoutGasMachines(pack);
+const legacyPack: RecipePack = withLegacyRoutesOnly(pack);
 
 // Force a specific LpResult.status for the infeasible/unbounded throw-arm tests.
 // The LP model puts deficit+surplus slack on every finite-supply item, so the
@@ -665,28 +672,30 @@ describe("free-boundary target items through render", () => {
   });
 });
 
-// The event-cohort availability seam (#144): with the set empty (a fresh
-// browser) the v1.5 recipes solve like any other; with the cohort's ids in the
-// set, the same target solves soft-unfulfilled and no v1.5 recipe may run.
-describe("event-cohort availability on the shipped pack", () => {
+// The event-cohort availability seam (#144): with the set empty the v1.5
+// recipes solve like any other; with the cohort's ids in the set, the same
+// target solves soft-unfulfilled and no v1.5 recipe may run. The shipped pack
+// carries no event content, so this runs on it plus the synthetic v1.5 chain.
+describe("event-cohort availability on the shipped pack plus a cohort", () => {
+  const eventPack = withEventCohort(pack);
   const lungTargets: ItemTarget[] = [
-    { itemId: "activity_xiranite_lung", ratePerSec: { num: "1", denom: "1" } },
+    { itemId: EVENT_LUNG, ratePerSec: { num: "1", denom: "1" } },
   ];
   const v15 = new Set(
-    pack.recipes.filter((r) => r.event === "v1.5").map((r) => r.id),
+    eventPack.recipes.filter((r) => r.event === EVENT_COHORT).map((r) => r.id),
   );
 
-  it("solves the lung target through activity_xiranite_box and activity_copper_xiranite_tool", () => {
-    const full = solvePlanWithIntermediates(lungTargets, pack);
+  it("solves the lung target through its event box and event tool", () => {
+    const full = solvePlanWithIntermediates(lungTargets, eventPack);
     expect(full.feasibility.softFeasible).toBe(true);
-    const lung = full.rates.get("activity_xiranite_lung");
+    const lung = full.rates.get(EVENT_LUNG);
     expect(lung).toBeDefined();
     expect(lung!.compare(0)).toBeGreaterThan(0);
-    // The lung recipe consumes exactly 5 box + 5 copper tool per lung, and
+    // The lung recipe consumes exactly 5 box + 5 tool per lung, and
     // each supplier is the sole producer of its item, so both run at exactly
     // five times the lung rate.
-    const box = full.rates.get("activity_xiranite_box");
-    const tool = full.rates.get("activity_copper_xiranite_tool");
+    const box = full.rates.get(EVENT_BOX);
+    const tool = full.rates.get(EVENT_TOOL);
     expect(box).toBeDefined();
     expect(tool).toBeDefined();
     expect(box!.compare(0)).toBeGreaterThan(0);
@@ -698,16 +707,14 @@ describe("event-cohort availability on the shipped pack", () => {
   it("runs no v1.5 recipe with the cohort unavailable, and the demand goes to deficit", () => {
     const full = solvePlanWithIntermediates(
       lungTargets,
-      pack,
+      eventPack,
       [],
       undefined,
       v15,
     );
     expect([...full.rates.keys()].filter((id) => v15.has(id))).toEqual([]);
     expect(full.feasibility.softFeasible).toBe(false);
-    expect(
-      full.feasibility.deficits.get("activity_xiranite_lung")?.equals(1),
-    ).toBe(true);
+    expect(full.feasibility.deficits.get(EVENT_LUNG)?.equals(1)).toBe(true);
   });
 });
 

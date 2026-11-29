@@ -170,13 +170,13 @@ describe("the loop fan-outs the scoped layer model was built for", () => {
   const CASES: Array<{ plan: string; source: string; targets: string[] }> = [
     {
       plan: "multi6",
-      source: "u:class:q:55",
-      targets: ["u:class:q:51", "u:class:q:52"],
+      source: "u:class:q:41",
+      targets: ["u:class:q:37", "u:class:q:38"],
     },
     {
       plan: "multi6",
-      source: "u:class:q:56",
-      targets: ["u:class:q:53", "u:class:q:54"],
+      source: "u:class:q:42",
+      targets: ["u:class:q:39", "u:class:q:40"],
     },
     {
       plan: "battery5-xiranite",

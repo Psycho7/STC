@@ -9,6 +9,11 @@ import {
   screen,
 } from "@testing-library/react";
 import { pack as realPack } from "../data/load";
+import {
+  EVENT_COHORT,
+  EVENT_LUNG,
+  withEventCohort,
+} from "../data/event-cohort.testkit";
 import { TargetsPanel } from "./TargetsPanel";
 import { makePack } from "../solver/closed-form-fixtures";
 import { LocaleProvider } from "../data/i18n-context";
@@ -821,11 +826,13 @@ test("a target whose icon id is not its item id still draws its sprite", () => {
 // ---------------------------------------------------------------------------
 // Off-cohort event items in the picker (#144's T6).
 
-// The shipped pack's v1.5 cohort forced off through the real helper - the same
-// map App derives from its stored overrides, so what these tests dim is what a
-// flipped settings switch dims.
-const V15_OFF = unavailableItems(realPack, {
-  eventOverrides: { "v1.5": false },
+// The shipped pack carries no event cohort, so these run on it plus the
+// synthetic v1.5 chain, the cohort forced off through the real helper - the
+// same map App derives from its stored overrides, so what these tests dim is
+// what a flipped settings switch dims.
+const EVENT_PACK = withEventCohort(realPack);
+const V15_OFF = unavailableItems(EVENT_PACK, {
+  eventOverrides: { [EVENT_COHORT]: false },
 });
 
 function pickerHintText(): string | null {
@@ -846,7 +853,7 @@ function openAddPicker(
       <TargetsPanel
         targets={[]}
         onChange={() => {}}
-        pack={realPack}
+        pack={EVENT_PACK}
         unavailableItems={unavailableItems}
       />
     </LocaleProvider>,
@@ -871,7 +878,7 @@ test("off-cohort event items render as disabled tiles with the cohort hint (add-
     expect(pickerTile(id)).not.toBeNull();
     expect(pickerTile(id)!.disabled).toBe(true);
   }
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(true);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(true);
   // ...while an on-cohort producible item stays pickable.
   expect(pickerTile("iron_powder")!.disabled).toBe(false);
   // The hint is exactly the localized table entry, naming the raw cohort.
@@ -879,7 +886,7 @@ test("off-cohort event items render as disabled tiles with the cohort hint (add-
   expect(hint).toBe(loadI18n("en").t("picker.event.off", { cohorts: COHORT }));
   // Parity with the validation message: both carry the same cohort token.
   const validation = loadI18n("en").t("app.error.producer-unavailable.event", {
-    item: "activity_xiranite_lung",
+    item: EVENT_LUNG,
     cohort: COHORT,
   });
   expect(validation).toContain(COHORT);
@@ -888,14 +895,14 @@ test("off-cohort event items render as disabled tiles with the cohort hint (add-
 
 test("the cohort hint localizes under zh with the same token parity", () => {
   openAddPicker("zh", V15_OFF);
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(true);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(true);
   const hint = pickerHintText();
   expect(hint).toBe(loadI18n("zh").t("picker.event.off", { cohorts: COHORT }));
   expect(hint).not.toBe(
     loadI18n("en").t("picker.event.off", { cohorts: COHORT }),
   );
   const validation = loadI18n("zh").t("app.error.producer-unavailable.event", {
-    item: "activity_xiranite_lung",
+    item: EVENT_LUNG,
     cohort: COHORT,
   });
   expect(validation).toContain(COHORT);
@@ -906,17 +913,16 @@ test("the cohort hint localizes under zh with the same token parity", () => {
 // popup renders no hint line at all (the prop defaults empty).
 test("without unavailableItems every event tile stays enabled and no hint renders", () => {
   openAddPicker("en");
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(false);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(false);
   expect(document.querySelector('[data-testid="picker-hint"]')).toBeNull();
 });
 
 // The area's item-level fallout (#124): an item every one of whose producers
 // sits outside the selected settlement is dimmed just like an off-cohort one,
-// and its hint names the area setting rather than a cohort. The shipped v1.5
-// cohort is forced on (its event has ended, so it defaults off), leaving the
-// area as the only cause on the map.
+// and its hint names the area setting rather than a cohort. The shipped pack
+// carries no cohort, leaving the area as the only cause on the map.
 const TUNDRA_ONLY = unavailableItems(realPack, {
-  eventOverrides: { "v1.5": true },
+  eventOverrides: {},
   area: "tundra",
 });
 
@@ -939,13 +945,13 @@ test("the row-swap picker also disables off-cohort event items", () => {
           { itemId: "copper_bottle", ratePerSec: { num: "1", denom: "1" } },
         ]}
         onChange={() => {}}
-        pack={realPack}
+        pack={EVENT_PACK}
         unavailableItems={V15_OFF}
       />
     </LocaleProvider>,
   );
   fireEvent.click(screen.getByLabelText(/^Item:/));
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(true);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(true);
   expect(pickerTile("copper_bottle")!.disabled).toBe(false);
   expect(pickerHintText()).toContain("v1.5");
 });

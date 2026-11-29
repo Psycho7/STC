@@ -4,7 +4,14 @@
 // per-execution stoich; recipe `time` does NOT enter the mass balance, so
 // expected rates are exec/sec.
 
-import type { Item, Recipe, RecipePack, Stoich } from "@aef/schema";
+import {
+  RECIPE_FLAG,
+  type Item,
+  type Recipe,
+  type RecipePack,
+  type Stoich,
+} from "@aef/schema";
+import { isInputSupplyRecipe } from "../data/recipe-category";
 import type { ItemTarget } from "../data/targets";
 import type { ItemOverride } from "../data/plan";
 
@@ -87,24 +94,47 @@ export function makePack(
   } as RecipePack;
 }
 
-// game v1.4 added the gas-system machines. Suites whose witnesses were written
-// against the pre-gas routes solve against the pack this returns: the same pack
-// with every gas-machine recipe filtered out. Every other recipe is unchanged,
-// so the pre-v1.4 plans reproduce exactly.
+// Later game versions opened new routes into items the older packs already
+// made. Suites whose witnesses were written against the older routes solve
+// against the pack this returns, which drops every recipe of the route
+// families added after the cut:
+//   - v1.4: anything run by a gas-system machine;
+//   - v1.7: formation positions, the magic balancer, and the domain transfers
+//     that version added, i.e. every transfer that delivers a raw item (no
+//     transfer delivered one before).
+// The default cut is before v1.4; LEGACY_ROUTE_CUT.V1_6 keeps the gas machines
+// and drops only the v1.7 families. Every other recipe is unchanged. The rest
+// of what v1.7 added makes only items the older packs lacked, so it opens no
+// route a pinned witness takes.
+export const LEGACY_ROUTE_CUT = {
+  PRE_V1_4: "pre-v1.4",
+  V1_6: "v1.6",
+} as const;
+export type LegacyRouteCut =
+  (typeof LEGACY_ROUTE_CUT)[keyof typeof LEGACY_ROUTE_CUT];
+
 const GAS_MACHINES = new Set([
   "gas_pump_1",
   "gas_reactor_1",
   "phase_trans_1",
   "phase_trans_2",
 ]);
+const BALANCER_MACHINE = "magic_balancer_1";
 
-export function withoutGasMachines(p: RecipePack): RecipePack {
-  return {
-    ...p,
-    recipes: p.recipes.filter(
-      (r) => !r.producers.some((m) => GAS_MACHINES.has(m)),
-    ),
-  };
+export function withLegacyRoutesOnly(
+  p: RecipePack,
+  cut: LegacyRouteCut = LEGACY_ROUTE_CUT.PRE_V1_4,
+): RecipePack {
+  const raw = new Set(p.items.filter((i) => i.raw).map((i) => i.id));
+  const isGasRoute = (r: Recipe): boolean =>
+    r.producers.some((m) => GAS_MACHINES.has(m));
+  const isV17Route = (r: Recipe): boolean =>
+    r.producers.includes(BALANCER_MACHINE) ||
+    (r.flags ?? []).includes(RECIPE_FLAG.FORMATION) ||
+    (isInputSupplyRecipe(r) && r.out.some((s) => raw.has(s.item)));
+  const isLaterRoute = (r: Recipe): boolean =>
+    isV17Route(r) || (cut === LEGACY_ROUTE_CUT.PRE_V1_4 && isGasRoute(r));
+  return { ...p, recipes: p.recipes.filter((r) => !isLaterRoute(r)) };
 }
 
 export interface ClosedFormFixture {

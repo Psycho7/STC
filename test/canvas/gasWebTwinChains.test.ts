@@ -16,6 +16,10 @@ import { drawnEdge } from "../../src/canvas/edgePath";
 import { drawnPortsOf, nodeIndexOf } from "../../src/canvas/nodeGeometry";
 import { pack } from "../../src/data/load";
 import { solveForRender } from "../../src/pipeline/solveForRender";
+import {
+  LEGACY_ROUTE_CUT,
+  withLegacyRoutesOnly,
+} from "../../src/solver/closed-form-fixtures";
 import type { ItemTarget } from "../../src/data/targets";
 import { SCENARIOS } from "../e2e/scenarios";
 import { countCrossings } from "../e2e/geometry";
@@ -27,9 +31,14 @@ describe("gas-web twin chains", () => {
       itemId: t.itemId,
       ratePerSec: t.ratePerSec,
     }));
-    // layoutSolved builds recipeById from the raw pack, as App.tsx does.
+    // layoutSolved builds recipeById from the raw pack, as App.tsx does. The
+    // twin chains are a v1.6 route: v1.7's formation and balancer rows replace
+    // the second filter_core chain, so the plan solves on the v1.6 cut.
     const { nodes, edges } = await layoutSolved(
-      solveForRender({ targets, pack }),
+      solveForRender({
+        targets,
+        pack: withLegacyRoutesOnly(pack, LEGACY_ROUTE_CUT.V1_6),
+      }),
     );
     const byId = nodeIndexOf(nodes);
 

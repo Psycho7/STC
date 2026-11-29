@@ -58,7 +58,6 @@ import { loadI18n } from "./data/i18n";
 import { AREA_STORAGE_KEY } from "./data/storage-keys";
 import { layoutRenderPlan } from "./canvas/layout";
 import {
-  LUNG_PLAN,
   POWDER_PLAN,
   canvasSpy,
   deferred,
@@ -242,11 +241,19 @@ async function navigateTo(plan: Plan): Promise<void> {
 test("a share link to a blocked plan hides the previous plan's strip", async () => {
   await mountShortfall();
 
-  // The lung's only producer is v1.5 event content, off by default.
-  await navigateTo(LUNG_PLAN);
+  // tundra_coupon comes only from Valley IV exchanges, so under the default
+  // Wuling area the linked plan is blocked.
+  await navigateTo({
+    ...defaultPlan(pack),
+    targets: [
+      { itemId: "tundra_coupon", ratePerSec: { num: "1", denom: "1" } },
+    ],
+  });
 
   await waitFor(() => expect(canvasSpy.status).toBe("ERROR"));
-  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    en.displayName("jinlong"),
+  );
   expect(screen.queryByTestId("shortfall-strip")).toBeNull();
 });
 

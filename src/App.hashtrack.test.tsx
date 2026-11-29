@@ -46,6 +46,14 @@ vi.mock("./canvas/layout", async (importOriginal) => {
   };
 });
 
+// The blocked settings flip needs an event chain: the shipped pack plus the
+// synthetic v1.5 cohort.
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
+});
+
 vi.mock("./canvas/Canvas", async () => {
   const { canvasSpy } = await import("./App.testkit");
   return {
@@ -78,6 +86,7 @@ import App from "./App";
 import { encodePlan, loadPlan, type Plan } from "./data/plan";
 import { pack } from "./data/load";
 import { loadI18n } from "./data/i18n";
+import { EVENT_LUNG } from "./data/event-cohort.testkit";
 import {
   AREA_STORAGE_KEY,
   EVENT_COHORT_OVERRIDES_STORAGE_KEY,
@@ -258,7 +267,7 @@ test("(b) a blocked edit writes the panels' plan; a reload shows it under the bl
 // URL still carries the pre-edit plan: the held solve that would have written
 // the edit is dropped by the flip.
 test("(c) a blocked settings flip writes the panels' plan; a reload shows it under the blocked banner", async () => {
-  // v1.5 defaults off now that its event has ended; start from a stored on.
+  // v1.5 is a past cohort and defaults off; start from a stored on.
   window.localStorage.setItem(
     EVENT_COHORT_OVERRIDES_STORAGE_KEY,
     '{"v1.5": true}',
@@ -266,7 +275,7 @@ test("(c) a blocked settings flip writes the panels' plan; a reload shows it und
   await bootOn(LUNG_PLAN);
   await waitFor(() => expect(canvasSpy.status).toBe("READY"));
   const lengthBefore = history.length;
-  const lung = en.displayName("activity_xiranite_lung");
+  const lung = en.displayName(EVENT_LUNG);
 
   layoutGate.hold = true;
   editRate(lung, "600");
@@ -282,8 +291,7 @@ test("(c) a blocked settings flip writes the panels' plan; a reload shows it und
   await drain();
 
   const expected =
-    "#" +
-    (await encodePlan(withRate(LUNG_PLAN, "activity_xiranite_lung", TEN)));
+    "#" + (await encodePlan(withRate(LUNG_PLAN, EVENT_LUNG, TEN)));
   expect(window.location.hash).toBe(expected);
   expect(replacedHashes()).toEqual([expected]);
   expect(pushSpy).not.toHaveBeenCalled();

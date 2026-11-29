@@ -71,7 +71,7 @@ function catalystEdges(plan: RenderPlan): RenderEdge[] {
 describe("catalyst supply edges", () => {
   // The worked example: gas_xiranite feeds equipment scripts as an ordinary
   // raw AND is cycled by every solid-gas transmuter the plan runs. The two
-  // draws now sit on two nodes: 390/min ordinary on `u:in:`, the whole cycled
+  // draws now sit on two nodes: 360/min ordinary on `u:in:`, the whole cycled
   // need on `u:cat:`.
   it("splits the worked example into an ordinary node and a catalyst node", () => {
     const targets: ItemTarget[] = [
@@ -83,7 +83,7 @@ describe("catalyst supply edges", () => {
     assertClean(out);
 
     expect(
-      unitRate(plan, `u:in:${GAS_XIRANITE}`).equals(new Fraction(390, 60)),
+      unitRate(plan, `u:in:${GAS_XIRANITE}`).equals(new Fraction(360, 60)),
     ).toBe(true);
     const need = full.catalystAccount.get(GAS_XIRANITE)!.need;
     expect(unitRate(plan, `u:cat:${GAS_XIRANITE}`).equals(need)).toBe(true);

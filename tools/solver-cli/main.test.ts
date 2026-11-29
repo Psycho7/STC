@@ -133,18 +133,13 @@ describe("solver-cli smoke", () => {
   });
 
   it("solves under the fresh-browser default availability", async () => {
-    // activity_xiranite_nugget's only producer is a v1.5 event recipe, and
-    // v1.5 has ended, so a fresh browser has it off. The CLI must not route
-    // the box through it.
-    const out = await runCli([
-      "--plan",
-      "activity_xiranite_box=1",
-      "--mode",
-      "rates",
-    ]);
+    // tundra_coupon comes only from Valley IV exchanges, and a fresh browser
+    // sits in the latest settlement (Wuling), where none of them can be
+    // built. The CLI must not run one.
+    const out = await runCli(["--plan", "tundra_coupon=1", "--mode", "rates"]);
     expect(out).not.toMatch(/^status=feasible$/m);
-    expect(out).not.toMatch(/^activity_xiranite_nugget=/m);
-    expect(out.split("# deficit")[1]).toMatch(/^activity_xiranite_box=1$/m);
+    expect(out).not.toMatch(/^tundra_coupon-/m);
+    expect(out.split("# deficit")[1]).toMatch(/^tundra_coupon=1$/m);
   });
 
   it("returns clean error for full mode on unknown item", async () => {

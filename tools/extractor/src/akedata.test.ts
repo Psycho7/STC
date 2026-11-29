@@ -1,4 +1,5 @@
 import { describe, expect, test, beforeAll } from "bun:test";
+import { resolve } from "node:path";
 import {
   akeItemId,
   akeMachineId,
@@ -10,18 +11,31 @@ import {
   type AkeSnapshot,
 } from "./akedata.ts";
 import { WORLD_NODE_MACHINES, main as runExtractor } from "./extract.ts";
-import type { Item, Machine, Recipe, RecipePack } from "./schema.ts";
+import type { Item, Machine, Recipe } from "./schema.ts";
 
-let pack: RecipePack;
+// The rows the extract validated, before the omitted transfer direction left
+// them: the join and its direction checks run on these.
+let pack: { items: Item[]; machines: Machine[]; recipes: Recipe[] };
 let ake: AkeSnapshot;
 let join: AkeJoin;
 let rows: { items: Item[]; machines: Machine[]; recipes: Recipe[] };
+// Every item id the event-cohorts ledger names, whatever the cohort.
+let eventItems: Set<string>;
+
+const EVENT_COHORTS_PATH = resolve(
+  import.meta.dir,
+  "../../../data/aef/event-cohorts.json",
+);
 
 beforeAll(async () => {
-  ({ pack } = await runExtractor({ write: false }));
+  ({ validated: pack } = await runExtractor({ write: false }));
   ake = await loadAkeData();
   rows = { items: pack.items, machines: pack.machines, recipes: pack.recipes };
   join = joinAndAssert(rows, ake);
+  const ledger = (await Bun.file(EVENT_COHORTS_PATH).json()) as {
+    cohorts: Record<string, string[]>;
+  };
+  eventItems = new Set(Object.values(ledger.cohorts).flat());
 });
 
 // Replace one row of one table, leaving every other row shared. The flip tests
@@ -82,13 +96,13 @@ function unmatchedFamily(r: Recipe): string | undefined {
 }
 
 describe("join shape", () => {
-  test("142 craft matches in pass 1, none ambiguous", () => {
-    expect(join.crafts.size).toBe(142);
+  test("153 craft matches in pass 1, none ambiguous", () => {
+    expect(join.crafts.size).toBe(153);
     expect(join.ambiguous).toEqual([]);
   });
 
-  test("25 recipes resolve from the multi-producer and side tables", () => {
-    expect(join.sideTable.size).toBe(25);
+  test("27 recipes resolve from the multi-producer and side tables", () => {
+    expect(join.sideTable.size).toBe(27);
     const byTable: Record<string, number> = {};
     for (const table of join.sideTable.values()) {
       byTable[table] = (byTable[table] ?? 0) + 1;
@@ -98,8 +112,8 @@ describe("join shape", () => {
       FactoryMinerTable: 4,
       FactoryGasMinerTable: 2,
       FactoryFluidPumpInTable: 2,
-      FactoryFluidConsumeTable: 3,
-      FactoryFuelItemTable: 6,
+      FactoryFluidConsumeTable: 4,
+      FactoryFuelItemTable: 7,
     });
   });
 
@@ -113,11 +127,11 @@ describe("join shape", () => {
       byFamily[family] = (byFamily[family] ?? 0) + 1;
     }
     expect(byFamily).toEqual({
-      "domain-transfer": 59,
-      coupon: 28,
+      "domain-transfer": 153,
+      coupon: 26,
       gate: 2,
     });
-    expect(expected).toHaveLength(89);
+    expect(expected).toHaveLength(181);
     expect([...join.unmatchedRecipes].sort()).toEqual(
       expected.map((r) => r.id).sort(),
     );
@@ -125,26 +139,38 @@ describe("join shape", () => {
 
   test("every recipe lands in exactly one bucket", () => {
     expect(
-      join.crafts.size + join.sideTable.size + join.unmatchedRecipes.length,
+      join.crafts.size +
+        join.sideTable.size +
+        join.formationCrafts.size +
+        join.unmatchedRecipes.length,
     ).toBe(pack.recipes.length);
   });
 
   test("only the coupon and key items fail to join", () => {
     expect([...join.unmatchedItems].sort()).toEqual([
+      "domain_key_jinlong",
       "domain_key_tundra",
       "jinlong_coupon",
       "tundra_coupon",
     ]);
   });
 
-  test("only the transfer, gate and settlement machines fail to join", () => {
+  test("only the transfer, gate, settlement and formation machines fail to join", () => {
     expect([...join.unmatchedMachines].sort()).toEqual([
       "__domain_transfer",
+      "formation_magic_heng_1",
+      "formation_magic_heng_2",
+      "formation_magic_hui_1",
+      "formation_magic_hui_2",
+      "formation_magic_hui_3",
+      "formation_magic_hui_4",
+      "formation_magic_ming_1",
+      "formation_magic_ming_2",
+      "formation_magic_ming_3",
+      "formation_magic_ming_4",
       "liquid_clean_gate",
       "liquid_recycle_gate",
-      "settlement-jinlong",
       "settlement-jinlong_coupon",
-      "settlement-tundra",
       "settlement-tundra_coupon",
     ]);
   });
@@ -191,17 +217,18 @@ describe("join shape", () => {
     );
   });
 
-  test("all 24 catalyst recipes match in pass 1", () => {
+  test("all 28 catalyst recipes match in pass 1", () => {
     // The extractor lifts the transmuter charge off `in` before the join runs,
     // which is the shape the craft table already has, so the catalyst rows need
     // no pass of their own.
     const catalyst = pack.recipes.filter((r) => r.catalyst);
-    expect(catalyst).toHaveLength(24);
-    for (const producer of ["phase_trans_1", "phase_trans_2"]) {
-      expect(
-        catalyst.filter((r) => r.producers.includes(producer)),
-      ).toHaveLength(12);
-    }
+    expect(catalyst).toHaveLength(28);
+    expect(
+      catalyst.filter((r) => r.producers.includes("phase_trans_1")),
+    ).toHaveLength(12);
+    expect(
+      catalyst.filter((r) => r.producers.includes("phase_trans_2")),
+    ).toHaveLength(16);
     for (const r of catalyst) {
       expect(join.crafts.has(r.id)).toBe(true);
     }
@@ -321,7 +348,9 @@ describe("derivable fields disagree loudly", () => {
   });
 
   test("unexpected recommended domain", () => {
-    const machine = pack.machines.find((m) => m.locations)!;
+    const machine = pack.machines.find(
+      (m) => m.locations && ake.buildings[akeMachineId(m.id)],
+    )!;
     expectThrows(
       {
         ...ake,
@@ -415,11 +444,295 @@ describe("derivable fields disagree loudly", () => {
       {
         ...ake,
         factoryItems: flip(ake.factoryItems, akeItemId(packItemId), {
-          showInHubDomainIds: [],
+          losslessDomainIds: [],
         }),
       },
       packItemId,
     );
+  });
+});
+
+describe("domain transfer directions", () => {
+  // Each direction spends its own key, so the keys name the directions.
+  const KEY_BY_PREFIX: Record<string, string> = {
+    transfer_tundra_: "domain_key_tundra",
+    transfer_jinlong_: "domain_key_jinlong",
+  };
+  const KEYS = Object.values(KEY_BY_PREFIX);
+
+  function transfers(): Recipe[] {
+    return pack.recipes.filter((r) =>
+      r.producers.includes("__domain_transfer"),
+    );
+  }
+
+  test("62 tundra and 91 jinlong transfers are validated", () => {
+    const byPrefix: Record<string, number> = {};
+    for (const r of transfers()) {
+      const prefix = Object.keys(KEY_BY_PREFIX).find((p) => r.id.startsWith(p));
+      expect(prefix, r.id).toBeDefined();
+      byPrefix[prefix!] = (byPrefix[prefix!] ?? 0) + 1;
+    }
+    expect(byPrefix).toEqual({ transfer_tundra_: 62, transfer_jinlong_: 91 });
+  });
+
+  test("no transfer pair forms a free loop", () => {
+    // Every transfer spends exactly one key, its own direction's, and nothing
+    // in the pack makes a key, so no chain of transfers can fund itself.
+    for (const r of transfers()) {
+      const prefix = Object.keys(KEY_BY_PREFIX).find((p) =>
+        r.id.startsWith(p),
+      )!;
+      expect(r.in, r.id).toEqual([{ item: KEY_BY_PREFIX[prefix]!, qty: 1 }]);
+      expect(
+        r.out.some((s) => KEYS.includes(s.item)),
+        r.id,
+      ).toBe(false);
+    }
+    const keyProducers = pack.recipes.filter((r) =>
+      r.out.some((s) => KEYS.includes(s.item)),
+    );
+    expect(keyProducers).toEqual([]);
+  });
+
+  test("the three ores transfer in both directions", () => {
+    for (const ore of ["originium_ore", "quartz_sand", "iron_ore"]) {
+      for (const prefix of Object.keys(KEY_BY_PREFIX)) {
+        expect(
+          transfers().some((r) => r.id === `${prefix}${ore}`),
+          `${prefix}${ore}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  test("a transfer spending the other direction's key fails the join", () => {
+    const broken = packWithRecipe("transfer_jinlong_iron_ore", {
+      in: [{ item: "domain_key_tundra", qty: 1 }],
+    });
+    expect(() => joinAndAssert(broken, ake)).toThrow(
+      /transfer_jinlong_iron_ore/,
+    );
+  });
+
+  test("a recipe that produces a domain key fails the join", () => {
+    // A coupon exchange joins nothing, so the throw has to come from the key
+    // check rather than from a recipe that stopped matching its craft.
+    const recipe = rows.recipes.find((r) =>
+      r.producers.includes("settlement-jinlong_coupon"),
+    )!;
+    const broken = packWithRecipe(recipe.id, {
+      out: [...recipe.out, { item: "domain_key_jinlong", qty: 1 }],
+    });
+    expect(() => joinAndAssert(broken, ake)).toThrow(/domain_key_jinlong/);
+  });
+
+  test("a jinlong-only item that loses its jinlong domain fails the join", () => {
+    expectThrows(
+      {
+        ...ake,
+        factoryItems: flip(ake.factoryItems, akeItemId("copper_nugget"), {
+          losslessDomainIds: [],
+        }),
+      },
+      "copper_nugget",
+    );
+  });
+
+  test("an item that gains a tundra domain without a tundra transfer fails the join", () => {
+    expectThrows(
+      {
+        ...ake,
+        factoryItems: flip(ake.factoryItems, akeItemId("copper_nugget"), {
+          losslessDomainIds: ["domain_1", "domain_2"],
+        }),
+      },
+      "copper_nugget",
+    );
+  });
+});
+
+describe("byproduct crafts", () => {
+  // The one craft with a byproduct: two clear outcomes, two turbid at 50%.
+  const RECIPE = "gas_copper_bright_clear";
+  const CRAFT = "gas_reactor_gas_copper_bright_clear_1";
+
+  test("the expected-value row joins its craft in pass 1", () => {
+    expect(join.crafts.get(RECIPE)).toBe(CRAFT);
+    expect(rows.recipes.find((r) => r.id === RECIPE)!.out).toEqual([
+      { item: "gas_copper_bright_clear", qty: 1 },
+      { item: "gas_copper_bright_turbid", qty: 1 },
+    ]);
+  });
+
+  test("a changed byproduct prob fails the join", () => {
+    const craft = ake.crafts[CRAFT]!;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, CRAFT, {
+          byproduct: { ...craft.byproduct, prob: 25 },
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  test("a changed byproduct count fails the join", () => {
+    const craft = ake.crafts[CRAFT]!;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, CRAFT, {
+          byproduct: { ...craft.byproduct, count: 4 },
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  test("a changed outcome count fails the join", () => {
+    const craft = ake.crafts[CRAFT]!;
+    const [outcome] = craft.outcomes[0]!.group;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, CRAFT, {
+          outcomes: [{ group: [{ ...outcome!, count: 4 }] }],
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  // A byproduct beside two outcomes has no expected-value reading the pack
+  // can carry. It only matters when a pack recipe would have to join it.
+  function besideTwoOutcomes(craftId: string, ingredient?: string) {
+    const craft = ake.crafts[craftId]!;
+    const [outcome] = craft.outcomes[0]!.group;
+    return {
+      ...craft,
+      gasEnv: 0,
+      outcomes: [{ group: [outcome!, { ...outcome!, id: "item_iron_ore" }] }],
+      ...(ingredient !== undefined
+        ? { ingredients: [{ group: [{ id: ingredient, count: 1 }] }] }
+        : {}),
+    };
+  }
+
+  test("an unspellable craft no pack recipe would join is indexed, not thrown on", () => {
+    const UNJOINED = "synthetic_byproduct_beside_two_outcomes";
+    const broken = {
+      ...ake,
+      crafts: {
+        ...ake.crafts,
+        [UNJOINED]: besideTwoOutcomes(CRAFT, "item_no_such_ingredient"),
+      },
+    };
+    const joined = joinAndAssert(rows, broken);
+    expect(joined.crafts.get(RECIPE)).toBe(CRAFT);
+    expect([...joined.crafts.values()]).not.toContain(UNJOINED);
+  });
+
+  test("an unspellable craft a pack recipe would have to join fails the join", () => {
+    expect(() =>
+      joinAndAssert(rows, {
+        ...ake,
+        crafts: { ...ake.crafts, [CRAFT]: besideTwoOutcomes(CRAFT) },
+      }),
+    ).toThrow(new RegExp(`recipe ${RECIPE} would have to join craft ${CRAFT}`));
+  });
+});
+
+describe("formation join", () => {
+  const RECIPE = "formation_magic_hui_item_copper_hui_4";
+
+  function formationRecipes(): Recipe[] {
+    return pack.recipes.filter((r) => r.flags?.includes("formation"));
+  }
+
+  test("all 20 formation recipes join the magic_balancer_1 craft of their id", () => {
+    const formation = formationRecipes();
+    expect(formation).toHaveLength(20);
+    expect(join.formationCrafts.size).toBe(20);
+    for (const r of formation) {
+      expect(join.formationCrafts.get(r.id)).toBe(r.id);
+      expect(ake.crafts[r.id]!.machineId).toBe("magic_balancer_1");
+    }
+  });
+
+  test("no formation recipe falls into the unmatched set", () => {
+    for (const r of formationRecipes()) {
+      expect(join.unmatchedRecipes).not.toContain(r.id);
+    }
+  });
+
+  test("a formation recipe with no craft of its id fails the join", () => {
+    expectThrows({ ...ake, crafts: drop(ake.crafts, RECIPE) }, RECIPE);
+  });
+
+  test("a formation craft whose ingredient drifts fails the join", () => {
+    const craft = ake.crafts[RECIPE]!;
+    const [first] = craft.ingredients[0]!.group;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, RECIPE, {
+          ingredients: [{ group: [{ ...first!, id: "item_xiranite_powder" }] }],
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  test("a formation craft whose outcome drifts fails the join", () => {
+    const craft = ake.crafts[RECIPE]!;
+    const [first] = craft.outcomes[0]!.group;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, RECIPE, {
+          outcomes: [{ group: [{ ...first!, id: "item_copper_ming" }] }],
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  test("a formation craft on another machine fails the join", () => {
+    expectThrows(
+      { ...ake, crafts: flip(ake.crafts, RECIPE, { machineId: "furnance_1" }) },
+      RECIPE,
+    );
+  });
+
+  test("a formation craft time drift fails the join", () => {
+    const craft = ake.crafts[RECIPE]!;
+    expectThrows(
+      {
+        ...ake,
+        crafts: flip(ake.crafts, RECIPE, {
+          progressRound: craft.progressRound + 1,
+        }),
+      },
+      RECIPE,
+    );
+  });
+
+  test("a formation row whose in and out differ fails the join", () => {
+    const broken = packWithRecipe(RECIPE, {
+      in: [{ item: "copper_nugget", qty: 1 }],
+      out: [{ item: "copper_hui", qty: 0.6 }],
+    });
+    expect(() => joinAndAssert(broken, ake)).toThrow(new RegExp(RECIPE));
+  });
+
+  test("a formation yield above one fails the join", () => {
+    const broken = packWithRecipe(RECIPE, {
+      in: [{ item: "copper_nugget", qty: 1.2 }],
+      out: [{ item: "copper_hui", qty: 1.2 }],
+    });
+    expect(() => joinAndAssert(broken, ake)).toThrow(new RegExp(RECIPE));
   });
 });
 
@@ -574,9 +887,9 @@ describe("environment derivation", () => {
       ...ake,
       crafts: flip(ake.crafts, craftId, { gasEnv: STABLE_GAS_ENV }),
     };
-    expect(deriveEnvironments(flipped, join).get(SINGLE_PRODUCER_RECIPE)).toBe(
-      "stable",
-    );
+    expect(
+      deriveEnvironments(flipped, join, eventItems).get(SINGLE_PRODUCER_RECIPE),
+    ).toBe("stable");
   });
 
   test("an atmosphere on every craft of a mix-pool recipe reaches its recipe", () => {
@@ -586,7 +899,9 @@ describe("environment derivation", () => {
     }
 
     expect(
-      deriveEnvironments({ ...ake, crafts }, join).get(MIX_POOL_RECIPE),
+      deriveEnvironments({ ...ake, crafts }, join, eventItems).get(
+        MIX_POOL_RECIPE,
+      ),
     ).toBe("stable");
   });
 
@@ -600,7 +915,7 @@ describe("environment derivation", () => {
     // The crafts are named in table order, which is not the join's order.
     let message = "";
     try {
-      deriveEnvironments(broken, join);
+      deriveEnvironments(broken, join, eventItems);
     } catch (e) {
       message = (e as Error).message;
     }
@@ -614,14 +929,52 @@ describe("environment derivation", () => {
   test("an unrecognised gasEnv value fails the derivation", () => {
     const craftId = acidicCraftId();
     const broken = { ...ake, crafts: flip(ake.crafts, craftId, { gasEnv: 2 }) };
-    expect(() => deriveEnvironments(broken, join)).toThrow(new RegExp(craftId));
+    expect(() => deriveEnvironments(broken, join, eventItems)).toThrow(
+      new RegExp(craftId),
+    );
+  });
+
+  // The v1.5 event craft AKEData kept after the corpus vendor dropped its
+  // recipe: it demands a stable atmosphere and makes a ledger event item.
+  const EVENT_CRAFT = "gas_reactor_activity_copper_poly_gas_1";
+
+  test("an atmosphere craft making only ledger event items needs no pack recipe", () => {
+    expect(ake.crafts[EVENT_CRAFT]!.gasEnv).toBe(STABLE_GAS_ENV);
+    expect(() => deriveEnvironments(ake, join, eventItems)).not.toThrow();
+  });
+
+  test("the same craft fails the derivation when the ledger does not name its outcome", () => {
+    expect(() => deriveEnvironments(ake, join, new Set())).toThrow(
+      new RegExp(EVENT_CRAFT),
+    );
+  });
+
+  test("an event atmosphere craft with a non-event outcome fails the derivation", () => {
+    const craft = ake.crafts[EVENT_CRAFT]!;
+    const outcomes = [
+      {
+        group: [
+          ...craft.outcomes[0]!.group,
+          { id: akeItemId("copper_nugget"), count: 1 },
+        ],
+      },
+    ];
+    const broken = {
+      ...ake,
+      crafts: flip(ake.crafts, EVENT_CRAFT, { outcomes }),
+    };
+    expect(() => deriveEnvironments(broken, join, eventItems)).toThrow(
+      new RegExp(EVENT_CRAFT),
+    );
   });
 
   test("an atmosphere craft with no pack recipe fails the derivation", () => {
     const craftId = acidicCraftId();
     const recipes = rows.recipes.filter((r) => r.id !== ACIDIC_RECIPE);
     const partial = joinAndAssert({ ...rows, recipes }, ake);
-    expect(() => deriveEnvironments(ake, partial)).toThrow(new RegExp(craftId));
+    expect(() => deriveEnvironments(ake, partial, eventItems)).toThrow(
+      new RegExp(craftId),
+    );
   });
 });
 

@@ -10,6 +10,11 @@ import { LocaleProvider, useLocale } from "../data/i18n-context";
 import { loadI18n } from "../data/i18n";
 import { pack as realPack } from "../data/load";
 import {
+  EVENT_COHORT,
+  EVENT_LUNG,
+  withEventCohort,
+} from "../data/event-cohort.testkit";
+import {
   unavailableEventItems,
   unavailableItems,
   type AvailabilitySettings,
@@ -1207,18 +1212,20 @@ test("clearing the cap on a non-raw row outside the auto-row set keeps the overr
 // ---------------------------------------------------------------------------
 // Off-cohort event items in the inputs picker (#144's T6).
 
-// The shipped pack's v1.5 cohort forced off through the real helper - the same
-// map App derives from its stored overrides.
-const V15_OFF = unavailableItems(realPack, {
-  eventOverrides: { "v1.5": false },
+// The shipped pack carries no event cohort, so these run on it plus the
+// synthetic v1.5 chain, the cohort forced off through the real helper - the
+// same map App derives from its stored overrides.
+const EVENT_PACK = withEventCohort(realPack);
+const V15_OFF = unavailableItems(EVENT_PACK, {
+  eventOverrides: { [EVENT_COHORT]: false },
 });
 // The tundra with the v1.5 cohort off: both dimming causes are live at once,
 // so the map below can be told apart from the target picker's.
 const TUNDRA: AvailabilitySettings = {
-  eventOverrides: { "v1.5": false },
+  eventOverrides: { [EVENT_COHORT]: false },
   area: "tundra",
 };
-const TUNDRA_INPUTS = unavailableEventItems(realPack, TUNDRA);
+const TUNDRA_INPUTS = unavailableEventItems(EVENT_PACK, TUNDRA);
 const firstCause = V15_OFF.values().next().value!;
 const COHORT = firstCause.kind === "event" ? firstCause.cohort : "";
 
@@ -1238,7 +1245,7 @@ function openAddPicker(
       <InputsPanel
         itemOverrides={[]}
         onChange={() => {}}
-        pack={realPack}
+        pack={EVENT_PACK}
         {...props}
       />
     </LocaleProvider>,
@@ -1256,13 +1263,13 @@ test("off-cohort event items render as disabled tiles with the cohort hint (inpu
     expect(pickerTile(id)).not.toBeNull();
     expect(pickerTile(id)!.disabled).toBe(true);
   }
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(true);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(true);
   expect(pickerTile("iron_powder")!.disabled).toBe(false);
   const hint = pickerHintText();
   expect(hint).toBe(loadI18n("en").t("picker.event.off", { cohorts: COHORT }));
   // Parity with the validation message: both carry the same raw cohort token.
   const validation = loadI18n("en").t("app.error.producer-unavailable.event", {
-    item: "activity_xiranite_lung",
+    item: EVENT_LUNG,
     cohort: COHORT,
   });
   expect(validation).toContain(COHORT);
@@ -1277,7 +1284,7 @@ test("the inputs picker's cohort hint localizes under zh with the same token par
     loadI18n("en").t("picker.event.off", { cohorts: COHORT }),
   );
   const validation = loadI18n("zh").t("app.error.producer-unavailable.event", {
-    item: "activity_xiranite_lung",
+    item: EVENT_LUNG,
     cohort: COHORT,
   });
   expect(validation).toContain(COHORT);
@@ -1293,19 +1300,19 @@ test("an item with no producer in the selected area stays pickable as an input",
   // copper_nugget is jinlong-tagged, so under the tundra nothing produces it.
   expect(pickerTile("copper_nugget")!.disabled).toBe(false);
   // Its cause is real, it just belongs to the target picker, not this one.
-  expect(unavailableItems(realPack, TUNDRA).get("copper_nugget")).toEqual({
+  expect(unavailableItems(EVENT_PACK, TUNDRA).get("copper_nugget")).toEqual({
     kind: "area",
     area: "tundra",
   });
   // The off-cohort item still dims: the event pass is the one that survives.
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(true);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(true);
 });
 
 // Without the map no tile dims for cohort reasons and the hint line is absent
 // (the prop defaults empty), which is what every pre-T6 caller still sees.
 test("without unavailableItems the inputs picker shows no hint", () => {
   openAddPicker("en");
-  expect(pickerTile("activity_xiranite_lung")!.disabled).toBe(false);
+  expect(pickerTile(EVENT_LUNG)!.disabled).toBe(false);
   expect(document.querySelector('[data-testid="picker-hint"]')).toBeNull();
 });
 

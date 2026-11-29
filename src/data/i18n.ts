@@ -37,6 +37,7 @@ export type UiKey =
   | "app.error.producer-unavailable.area"
   | "app.error.producer-unavailable.manual"
   | "app.error.blocked.settings"
+  | "app.error.blocked.settings-area"
   | "app.error.blocked.recipes"
   | "app.error.dismiss"
   | "app.error.busy"
@@ -210,6 +211,9 @@ const UI_STRINGS: Record<Locale, Record<UiKey, string>> = {
     // Closes the banner of a plan adopted with blocked targets: the header
     // gear is the way out that keeps the plan.
     "app.error.blocked.settings": "可在设置中更改区域或活动。",
+    // The same pointer for a pack with no event cohort, whose Settings panel
+    // has no Events section to name.
+    "app.error.blocked.settings-area": "可在设置中更改区域。",
     // The manual-cause counterpart: the way out is the Recipes section.
     "app.error.blocked.recipes": "可在设置的「配方」中重新启用该配方。",
     "app.error.dismiss": "关闭",
@@ -382,6 +386,7 @@ const UI_STRINGS: Record<Locale, Record<UiKey, string>> = {
     "app.error.producer-unavailable.manual":
       "Item {item} cannot be a target right now: its recipe {recipe} is switched off in Settings.",
     "app.error.blocked.settings": "Change the area or events in Settings.",
+    "app.error.blocked.settings-area": "Change the area in Settings.",
     "app.error.blocked.recipes": "Re-enable the recipe in Settings > Recipes.",
     "app.error.dismiss": "Dismiss",
     "app.error.busy":

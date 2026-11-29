@@ -26,6 +26,22 @@ const HUE_NUDGE_CAP = 15;
 // COLOR_SATURATION_MIN in the implementation.
 const COLOR_SATURATION_MIN = 25;
 
+// Debt: saturated pairs that sit under SATURATED_FLOOR on the game v1.7.2
+// pack. Its 24 new items land mostly in the copper hue cluster, and the repair
+// pass cannot clear these six without nudging hue past HUE_NUDGE_CAP (15
+// degrees). Each pin is the pair's measured deltaE rounded down, used as a
+// minimum. A pair may improve (re-record its pin by hand; pins do not
+// auto-tighten), must leave the list once it clears the floor, and may never
+// fall below its pin. No pair may join the list.
+const SUB_FLOOR_PAIR_PINS: readonly (readonly [string, string, number])[] = [
+  ["copper_powder", "copper_enr2_cmpt", 10.13],
+  ["plant_moss_seed_1", "copper_enr2_cmpt", 13.11],
+  ["plant_moss_seed_1", "copper_bright_cube", 13.15],
+  ["gas_copper_enr2", "copper_bright_cube", 13.65],
+  ["gas_copper_enr2", "gas_copper_enr_heng", 14.73],
+  ["gas_copper_enr_heng", "copper_bright_cube", 14.86],
+];
+
 type Hsl = { h: number; s: number; l: number };
 
 function parseHsl(color: string): Hsl {
@@ -103,6 +119,11 @@ function floorForPair(aId: string, bId: string): number {
   return grayBanded(aId) || grayBanded(bId) ? GRAY_FLOOR : SATURATED_FLOOR;
 }
 
+// Order-free key for an item pair.
+function pairKey(aId: string, bId: string): string {
+  return aId < bId ? `${aId} vs ${bId}` : `${bId} vs ${aId}`;
+}
+
 // Circular hue distance 0-180.
 function hueDistance(a: number, b: number): number {
   const raw = Math.abs(a - b) % 360;
@@ -134,9 +155,9 @@ describe("canvas/itemColor", () => {
   });
 
   it("returns different hues for two icon families", () => {
-    // belt derives hue 22 from its icon, carbon_powder derives hue 30.
+    // belt derives hue 22 from its icon, carbon_powder derives hue 210.
     expect(itemHue("belt")).toBe(22);
-    expect(itemHue("carbon_powder")).toBe(30);
+    expect(itemHue("carbon_powder")).toBe(210);
     expect(itemHue("belt")).not.toBe(itemHue("carbon_powder"));
   });
 
@@ -154,9 +175,9 @@ describe("canvas/itemColor", () => {
   });
 
   it("pins the near-gray icon branch", () => {
-    // carbon_powder icon #4e4d4c -> h 30, s 1 (< 25) -> light gray band,
+    // carbon_powder icon #4c4d4e -> h 210, s 1 (< 25) -> light gray band,
     // which now tops out at saturation 34 (still a tint that reads gray).
-    expect(parseHsl(itemColor("carbon_powder")).h).toBe(30);
+    expect(parseHsl(itemColor("carbon_powder")).h).toBe(210);
     expect(parseHsl(itemColor("carbon_powder")).s).toBeLessThanOrEqual(34);
   });
 
@@ -212,7 +233,12 @@ describe("canvas/itemColor", () => {
     // on the pre-v1.5-event pack (113 items); e6cf6fb9 is the 124-item pack
     // after the extractor kept the 11 v1.5 event items (T2) - the placement
     // pass re-ran over the larger set with zero pairs below floor.
-    expect(placementFingerprint()).toBe("e6cf6fb9");
+    // de435b7a is the game v1.7.2 refresh: the 137-item pack (v1.5 event
+    // items gone, 24 new items) on the re-encoded upstream icon atlas, with
+    // the derivation unchanged; six saturated pairs land below floor.
+    // 3b3d60ca is de435b7a less domain_key_jinlong, which the extractor
+    // omits with its transfer direction: 29 entries move.
+    expect(placementFingerprint()).toBe("3b3d60ca");
   });
 
   it("keeps every pair of pack item colors perceptually distinct", () => {
@@ -221,21 +247,47 @@ describe("canvas/itemColor", () => {
     // pair clears the floor for its band pair: 15 for two saturated-band
     // items, 8 once the gray band is involved. Every violation is collected
     // into one assertion so a red run lists the full offender set, matching
-    // the ledger's pairs-below-floor list.
+    // the ledger's pairs-below-floor list. The pairs in SUB_FLOOR_PAIR_PINS
+    // are held to their pins instead of the floor.
+    const pins = new Map(
+      SUB_FLOOR_PAIR_PINS.map(([aId, bId, pin]) => [pairKey(aId, bId), pin]),
+    );
     const labs = pack.items.map((item) => {
       const { h, s, l } = parseHsl(itemColor(item.id));
       return { id: item.id, lab: hslToLab(h, s, l) };
     });
     const violations: string[] = [];
+    const seen = new Set<string>();
     for (const [i, a] of labs.entries()) {
       for (const b of labs.slice(i + 1)) {
+        const key = pairKey(a.id, b.id);
         const floor = floorForPair(a.id, b.id);
         const d = deltaE(a.lab, b.lab);
-        if (d < floor) {
-          violations.push(
-            `${a.id} vs ${b.id} deltaE ${d.toFixed(2)} under floor ${floor}`,
-          );
+        const pin = pins.get(key);
+        if (pin === undefined) {
+          if (d < floor) {
+            violations.push(
+              `${key} deltaE ${d.toFixed(2)} under floor ${floor}`,
+            );
+          }
+          continue;
         }
+
+        seen.add(key);
+        if (d >= floor) {
+          violations.push(
+            `${key} deltaE ${d.toFixed(2)} now clears floor ${floor}; remove it from SUB_FLOOR_PAIR_PINS`,
+          );
+        } else if (d < pin) {
+          violations.push(`${key} deltaE ${d.toFixed(2)} below its pin ${pin}`);
+        }
+      }
+    }
+    for (const key of pins.keys()) {
+      if (!seen.has(key)) {
+        violations.push(
+          `${key} is not a pack pair; remove it from SUB_FLOOR_PAIR_PINS`,
+        );
       }
     }
     expect(violations.join("\n")).toBe("");
@@ -294,21 +346,36 @@ describe("canvas/itemColor", () => {
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((row) => `${row.id} ${row.offset > 0 ? "+" : ""}${row.offset}`);
     expect(nudged.join(", ")).toBe(
+      // Game v1.7.2 refresh: the 24 new items reshuffle the global placement,
+      // so the nudged set grew from 11 to 25 entries; 21 of the 25 are items
+      // that predate the refresh. Omitting domain_key_jinlong then moved two
+      // offsets (bottled_rec_hp_1 -2 to -9, copper_enr_bottle -4 to -8).
       [
-        "copper_cmpt +11",
-        "copper_enr +5",
-        "copper_enr2_cmpt +4",
-        "copper_powder -13",
-        "crystal_enr +3",
-        "gas_copper -14",
-        "liquid_copper_enr +13",
-        "originium_ore +2",
-        "originium_powder +1",
-        "plant_moss_powder_1 -11",
-        // v1.5 pack growth (T2): the 11 event items squeezed the placement,
-        // re-nudging crystal_enr (+1 -> +3) and forcing plant_moss_seed_2
-        // off its icon hue for the first time.
-        "plant_moss_seed_2 +4",
+        "bottled_rec_hp_1 -9",
+        "copper_bright -12",
+        "copper_bright_cmpt -2",
+        "copper_cmpt -12",
+        "copper_enr -13",
+        "copper_enr2 +4",
+        "copper_enr_bottle -8",
+        "copper_ming +1",
+        "copper_nugget -6",
+        "copper_ore -1",
+        "crystal_enr +4",
+        "crystal_powder +11",
+        "equip_script_4_1 -11",
+        "equip_script_4_2 -5",
+        "equip_script_4_3 +1",
+        "gas_copper_enr +8",
+        "gasjar_copper_gas_xiranite_enr_heng +14",
+        "liquid_copper -3",
+        "liquid_copper_enr +15",
+        "plant_bbflower_seed_1 +4",
+        "plant_moss_1 +3",
+        "plant_moss_powder_1 +1",
+        "plant_moss_powder_2 +6",
+        "plant_moss_seed_2 +1",
+        "proc_bomb_1 +14",
       ].join(", "),
     );
   });

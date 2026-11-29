@@ -53,6 +53,7 @@ import {
   writeStoredArea,
   writeStoredDisabledRecipes,
   writeStoredEventOverrides,
+  eventCohortsOf,
   packCohortOf,
   type AvailabilitySettings,
   type EventCohortOverrides,
@@ -192,6 +193,10 @@ export function describeBlockedTarget(
   }
 }
 
+// The Settings panel hides its Events section when the pack carries no cohort,
+// so the banner's pointer must not name it then.
+const PACK_HAS_EVENTS = eventCohortsOf(pack).length > 0;
+
 // Banner copy for a plan adopted with blocked targets: one sentence per target
 // naming the setting that blocks it, then the pointer to Settings for each
 // kind of cause present: area/event blocks point at those settings, manual
@@ -204,7 +209,13 @@ function describeBlocked(
     describeBlockedTarget(target, i18n),
   );
   if (targets.some((target) => target.cause.kind !== "manual")) {
-    sentences.push(i18n.t("app.error.blocked.settings"));
+    sentences.push(
+      i18n.t(
+        PACK_HAS_EVENTS
+          ? "app.error.blocked.settings"
+          : "app.error.blocked.settings-area",
+      ),
+    );
   }
   if (targets.some((target) => target.cause.kind === "manual")) {
     sentences.push(i18n.t("app.error.blocked.recipes"));

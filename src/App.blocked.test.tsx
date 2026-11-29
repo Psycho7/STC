@@ -5,7 +5,9 @@
 // solved for it, and a banner names each blocked item by display name with
 // the setting that blocks it. That holds on a first load, on a navigation over
 // a drawn plan, on a live settings flip, and on an edit made while blocked:
-// never the damaged-link splash, never "cannot apply this change".
+// never the damaged-link splash, never "cannot apply this change". The event
+// cases run on the shipped pack plus the synthetic v1.5 chain
+// (event-cohort.testkit); the shipped pack itself carries no event content.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   cleanup,
@@ -24,6 +26,22 @@ vi.mock("./canvas/layout", async (importOriginal) => {
   };
 });
 
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
+});
+
+// The chain's items get display names, so the banner's names-not-ids check
+// bites on the event cases too.
+vi.mock("@aef/data/recipe-pack.i18n.json", async (importOriginal) => {
+  const orig = await importOriginal<{
+    default: typeof import("@aef/data/recipe-pack.i18n.json");
+  }>();
+  const { withEventCohortNames } = await import("./data/event-cohort.testkit");
+  return { default: withEventCohortNames(orig.default) };
+});
+
 vi.mock("./canvas/Canvas", async () => {
   const { canvasSpy } = await import("./App.testkit");
   return {
@@ -38,6 +56,7 @@ import App, { describeBlockedTarget } from "./App";
 import { defaultPlan, encodePlan, loadPlan, type Plan } from "./data/plan";
 import { pack } from "./data/load";
 import { loadI18n, type Locale } from "./data/i18n";
+import { EVENT_LUNG, EVENT_POLY } from "./data/event-cohort.testkit";
 import {
   AREA_STORAGE_KEY,
   EVENT_COHORT_OVERRIDES_STORAGE_KEY,
@@ -114,7 +133,7 @@ const LOAD_CASES = [
   {
     name: "an event-blocked target",
     plan: LUNG_PLAN,
-    itemId: "activity_xiranite_lung",
+    itemId: EVENT_LUNG,
     setting: () => "v1.5",
     seed: () =>
       window.localStorage.setItem(
@@ -144,10 +163,15 @@ test.each(
     expect(screen.getByTestId("header-strip")).toBeTruthy();
 
     const banner = await screen.findByRole("alert");
+    expect(i18n.displayName(itemId)).not.toBe(itemId);
     expect(banner.textContent).toContain(i18n.displayName(itemId));
     expect(banner.textContent).not.toContain(itemId);
     expect(banner.textContent).toContain(setting(locale));
+    // The pack carries a cohort, so Settings has an Events section to name.
     expect(banner.textContent).toContain(i18n.t("app.error.blocked.settings"));
+    expect(banner.textContent).not.toContain(
+      i18n.t("app.error.blocked.settings-area"),
+    );
     // The gear the banner points at is the header's own.
     expect(
       screen.getByRole("button", { name: i18n.t("settings.open.label") }),
@@ -160,7 +184,7 @@ test.each(
   },
 );
 
-// activity_copper_poly is a v1.5 event item whose every producer is
+// The fixture's event_poly is a v1.5 event item whose every producer is
 // jinlong-only. In the tundra with v1.5 off both settings block it; the banner
 // names the item's own cohort, as the picker hint and shortfall strip do.
 test("a blocked event item out of area names its cohort, not the area", async () => {
@@ -175,7 +199,7 @@ test("a blocked event item out of area names its cohort, not the area", async ()
     ...defaultPlan(pack),
     targets: [
       {
-        itemId: "activity_copper_poly",
+        itemId: EVENT_POLY,
         ratePerSec: { num: "1", denom: "1" },
       },
     ],
@@ -184,7 +208,7 @@ test("a blocked event item out of area names its cohort, not the area", async ()
   render(<App />);
 
   const banner = await screen.findByRole("alert");
-  expect(banner.textContent).toContain(en.displayName("activity_copper_poly"));
+  expect(banner.textContent).toContain(en.displayName(EVENT_POLY));
   expect(banner.textContent).toContain("v1.5");
   expect(banner.textContent).not.toContain(en.displayName(VALLEY));
   await waitFor(() => expect(canvasSpy.status).toBe("ERROR"));
@@ -265,7 +289,7 @@ test("a settings-panel area flip that orphans a target keeps the area and adopts
 test("a cross-tab event flip that orphans a target adopts the blocked state in zh; flipping back re-solves", async () => {
   const zh = loadI18n("zh");
   window.localStorage.setItem(LOCALE_STORAGE_KEY, "zh");
-  // v1.5 defaults off now that its event has ended; start from a stored on.
+  // v1.5 is a past cohort and defaults off; start from a stored on.
   window.localStorage.setItem(
     EVENT_COHORT_OVERRIDES_STORAGE_KEY,
     '{"v1.5": true}',
@@ -278,10 +302,7 @@ test("a cross-tab event flip that orphans a target adopts the blocked state in z
   flipStoredOverrides('{"v1.5": false}');
 
   const banner = await screen.findByRole("alert");
-  expect(banner.textContent).toContain(
-    zh.displayName("activity_xiranite_lung"),
-  );
-  expect(banner.textContent).not.toContain("activity_xiranite_lung");
+  expect(banner.textContent).toContain(zh.displayName(EVENT_LUNG));
   expect(banner.textContent).toContain("v1.5");
   expectNoRejection("zh");
   expect(
@@ -296,7 +317,7 @@ test("a cross-tab event flip that orphans a target adopts the blocked state in z
 });
 
 // The flip path names the item-level cause too. With v1.5 on, the tundra is the
-// only thing blocking activity_copper_poly, so the banner names the area.
+// only thing blocking event_poly, so the banner names the area.
 // Switching v1.5 off mid-session leaves its producers' area cause in place,
 // but the item's own cohort now wins.
 test("a mid-session event flip renames an area-blocked event item's cause to its cohort", async () => {
@@ -311,7 +332,7 @@ test("a mid-session event flip renames an area-blocked event item's cause to its
     ...defaultPlan(pack),
     targets: [
       {
-        itemId: "activity_copper_poly",
+        itemId: EVENT_POLY,
         ratePerSec: { num: "1", denom: "1" },
       },
     ],
@@ -331,7 +352,7 @@ test("a mid-session event flip renames an area-blocked event item's cause to its
     expect(screen.getByRole("alert").textContent).toContain("v1.5"),
   );
   const after = screen.getByRole("alert");
-  expect(after.textContent).toContain(en.displayName("activity_copper_poly"));
+  expect(after.textContent).toContain(en.displayName(EVENT_POLY));
   expect(after.textContent).not.toContain(en.displayName(VALLEY));
   expectNoRejection("en");
   expect(canvasSpy.status).toBe("ERROR");
@@ -400,29 +421,29 @@ test.each(LOCALES)(
     expect(
       describeBlockedTarget(
         {
-          itemId: "activity_xiranite_lung",
+          itemId: EVENT_LUNG,
           cause: { kind: "event", cohort: "v1.5" },
         },
         i18n,
       ),
     ).toBe(
       i18n.t("app.error.producer-unavailable.event", {
-        item: i18n.displayName("activity_xiranite_lung"),
+        item: i18n.displayName(EVENT_LUNG),
         cohort: "v1.5",
       }),
     );
     expect(
       describeBlockedTarget(
         {
-          itemId: "activity_xiranite_lung",
-          cause: { kind: "manual", recipeId: "activity_xiranite_lung" },
+          itemId: EVENT_LUNG,
+          cause: { kind: "manual", recipeId: EVENT_LUNG },
         },
         i18n,
       ),
     ).toBe(
       i18n.t("app.error.producer-unavailable.manual", {
-        item: i18n.displayName("activity_xiranite_lung"),
-        recipe: i18n.displayName("activity_xiranite_lung"),
+        item: i18n.displayName(EVENT_LUNG),
+        recipe: i18n.displayName(EVENT_LUNG),
       }),
     );
   },
