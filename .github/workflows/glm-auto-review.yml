@@ -87,10 +87,12 @@ jobs:
           fetch-depth: 1
 
       # The inference server sometimes fails a whole run. A failed attempt is
-      # retried twice after a pause; only the third failure fails the job.
+      # retried twice after a pause; only the third failure fails the job. Each
+      # attempt is capped so a stalled one still leaves time for the next.
       - name: Review (attempt 1)
         id: attempt1
         continue-on-error: true
+        timeout-minutes: 45
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_API_KEY }}
@@ -106,6 +108,7 @@ jobs:
         id: attempt2
         if: steps.attempt1.outcome == 'failure'
         continue-on-error: true
+        timeout-minutes: 45
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_API_KEY }}
@@ -120,6 +123,7 @@ jobs:
       - name: Review (attempt 3)
         id: attempt3
         if: steps.attempt2.outcome == 'failure'
+        timeout-minutes: 45
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_API_KEY }}
