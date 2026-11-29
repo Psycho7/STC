@@ -10,6 +10,7 @@ import {
 } from "./akedata.ts";
 import {
   LOCALES,
+  RECIPE_FLAG,
   SCHEMA_VERSION,
   TRANSPORT_KIND,
   type Item,
@@ -17,6 +18,7 @@ import {
   type LocaleNames,
   type Machine,
   type Recipe,
+  type RecipeFlagId,
   type RecipePack,
   type RecipePackI18n,
   type SourceProvenance,
@@ -64,10 +66,11 @@ const SYNTHETIC_GAS_TRANSPORT_NAMES: Record<Locale, string> = {
 };
 
 // Transport phase for the items the game's factory-item table has no row for:
-// jinlong_coupon, tundra_coupon and domain_key_tundra, none of which the player
-// ever puts on a carrier. They are drawn as belt items, which is what upstream
-// already calls them. The join pins that set exactly, so a fourth unjoined item
-// fails the extract rather than inheriting this fallback unnoticed.
+// jinlong_coupon, tundra_coupon, domain_key_tundra and domain_key_jinlong, none
+// of which the player ever puts on a carrier. They are drawn as belt items,
+// which is what upstream already calls them. The join pins that set exactly, so
+// a fifth unjoined item fails the extract rather than inheriting this fallback
+// unnoticed.
 const UNJOINED_TRANSPORT_KIND = TRANSPORT_KIND.BELT;
 
 // The purification nodes the player routes into on the map. Upstream used to
@@ -80,10 +83,12 @@ export const WORLD_NODE_MACHINES: readonly string[] = [
 ];
 
 // The waste sinks a plan must never fund on its own. Upstream used to put
-// cost === -1 on all three and now leaves that sentinel on only one of them,
-// so the extractor writes it on every id listed here whatever upstream says.
-// Every other upstream cost passes through verbatim.
+// cost === -1 on the three liquid sinks, now leaves that sentinel on only one
+// of them and ships the turbid-gas sink without it, so the extractor writes it
+// on every id listed here whatever upstream says. Every other upstream cost
+// passes through verbatim.
 export const SKIP_SINK_RECIPES: readonly string[] = [
+  "liquid_cleaner_1-gas_copper_bright_turbid",
   "liquid_cleaner_1-sewage",
   "liquid_cleaner_1-xiranite_lowpoly",
   "liquid_cleaner_1-xiranite_poly",
@@ -120,6 +125,9 @@ const GAME_VERSION_KEY = "arknights-endfield";
 export interface ExtractResult {
   pack: RecipePack;
   i18n: RecipePackI18n;
+  // The rows the game-table join validated, before the omitted transfer
+  // direction left them.
+  validated: { items: Item[]; machines: Machine[]; recipes: Recipe[] };
 }
 
 // Build the recipe-pack and i18n sidecar from the vendored upstream snapshot.
@@ -223,6 +231,11 @@ async function main(opts: { write?: boolean } = {}): Promise<ExtractResult> {
 
   const collapsed = collapseSyntheticChains({ items, machines, recipes });
 
+  stampDomainTransferLocations(
+    recipes,
+    upstream.locations.map((l) => l.id),
+  );
+
   // The cohort stamp has to run after the collapse (which rewrites stoich
   // refs, so the tagged set must reflect the final rows) and before the raw
   // classifier / referential check below.
@@ -240,7 +253,11 @@ async function main(opts: { write?: boolean } = {}): Promise<ExtractResult> {
   // through the join rather than during the row build. The cohort pass above
   // has already stamped `event`, and the emitted JSON keeps insertion order, so
   // the cohort is re-seated behind the atmosphere it was written before.
-  const environments = deriveEnvironments(akedata, join);
+  const environments = deriveEnvironments(
+    akedata,
+    join,
+    new Set(Object.keys(eventCohorts)),
+  );
   for (const r of recipes) {
     const environment = environments.get(r.id);
     if (!environment) continue;
@@ -250,6 +267,14 @@ async function main(opts: { write?: boolean } = {}): Promise<ExtractResult> {
     r.environment = environment;
     if (event !== undefined) r.event = event;
   }
+
+  const shipped = omitTransferDirections({ items, recipes });
+  validateReferentialIntegrity({
+    items: shipped.items,
+    machines,
+    transports,
+    recipes: shipped.recipes,
+  });
 
   const source: SourceProvenance = {
     name: "endfield-calc/factoriolab",
@@ -287,26 +312,51 @@ async function main(opts: { write?: boolean } = {}): Promise<ExtractResult> {
       name: l.name,
       icon: l.icon,
     })),
-    items,
+    items: shipped.items,
     machines,
     transports,
-    recipes,
+    recipes: shipped.recipes,
   };
 
-  const i18n = await buildI18nSidecar(pack, source, sources, collapsed);
+  const i18n = await buildI18nSidecar(pack, source, sources, {
+    droppedMachines: collapsed.droppedMachines,
+    droppedItems: new Set([...collapsed.droppedItems, ...shipped.omittedItems]),
+    droppedRecipes: new Set([
+      ...collapsed.droppedRecipes,
+      ...shipped.omittedRecipes,
+    ]),
+  });
 
   if (write) {
     await Bun.write(OUTPUT_PATH, JSON.stringify(pack, null, 2) + "\n");
     await Bun.write(I18N_OUTPUT_PATH, JSON.stringify(i18n, null, 2) + "\n");
 
-    const eventItems = items.filter((i) => i.event !== undefined).length;
-    const eventRecipes = recipes.filter((r) => r.event !== undefined).length;
+    const eventItems = pack.items.filter((i) => i.event !== undefined).length;
+    const eventRecipes = pack.recipes.filter(
+      (r) => r.event !== undefined,
+    ).length;
     console.log(`wrote ${OUTPUT_PATH}`);
     console.log(
-      `  items=${items.length} machines=${machines.length} transports=${transports.length}` +
-        ` recipes=${recipes.length} categories=${pack.categories.length} locations=${pack.locations.length}` +
+      `  items=${pack.items.length} machines=${machines.length} transports=${transports.length}` +
+        ` recipes=${pack.recipes.length} categories=${pack.categories.length} locations=${pack.locations.length}` +
         ` taggedEventItems=${eventItems} taggedEventRecipes=${eventRecipes}`,
     );
+    console.log(
+      `  omitted transfer directions (${OMITTED_TRANSFER_KEYS.join(", ")}):` +
+        ` recipes=${shipped.omittedRecipes.size} items=${shipped.omittedItems.size}`,
+    );
+    // Per ledger cohort, zeros included: ledger ids missing from the pack stamp
+    // nothing by design, so a cohort that left the vendor shows only here.
+    const cohorts = [...new Set(Object.values(eventCohorts))].sort();
+    for (const cohort of cohorts) {
+      const cohortItems = pack.items.filter((i) => i.event === cohort).length;
+      const cohortRecipes = pack.recipes.filter(
+        (r) => r.event === cohort,
+      ).length;
+      console.log(
+        `  cohort ${cohort}: taggedItems=${cohortItems} taggedRecipes=${cohortRecipes}`,
+      );
+    }
     console.log(`wrote ${I18N_OUTPUT_PATH}`);
     console.log(`  locales=${i18n.locales.join(",")}`);
     console.log(
@@ -314,7 +364,7 @@ async function main(opts: { write?: boolean } = {}): Promise<ExtractResult> {
     );
   }
 
-  return { pack, i18n };
+  return { pack, i18n, validated: { items, machines, recipes } };
 }
 
 // Upstream leaves the footprint null on the five extraction machines, while the
@@ -420,7 +470,11 @@ function toItem(u: UpstreamItem, transportKind: TransportKindId): Item {
 }
 
 function toRecipe(u: UpstreamRecipe): Recipe {
-  const inputs = toStoich(u.in);
+  const flags = recipeFlags(u);
+  const formation = flags.includes(RECIPE_FLAG.FORMATION)
+    ? netFormation(u)
+    : undefined;
+  const inputs = formation?.in ?? toStoich(u.in);
   const catalyst = splitCatalyst(u, inputs);
   const recipe: Recipe = {
     id: u.id,
@@ -430,18 +484,78 @@ function toRecipe(u: UpstreamRecipe): Recipe {
     row: u.row,
     time: u.time,
     in: inputs,
-    out: toStoich(u.out),
+    out: formation?.out ?? toStoich(u.out),
     producers: [...u.producers],
   };
   if (catalyst) recipe.catalyst = catalyst;
   if (u.locations && u.locations.length > 0)
     recipe.locations = [...u.locations];
-  if (u.flags && u.flags.length > 0) recipe.flags = [...u.flags];
+  if (flags.length > 0) recipe.flags = flags;
   if (u.usage != null) recipe.usage = u.usage;
   if (u.cost != null) recipe.cost = u.cost;
   // The hand-pinned skip sentinel wins over whatever upstream carries.
   if (SKIP_SINK_RECIPES.includes(u.id)) recipe.cost = -1;
   return recipe;
+}
+
+// The upstream flags, checked against the canonical ones the schema names.
+export function recipeFlags(u: UpstreamRecipe): RecipeFlagId[] {
+  const flags = u.flags ?? [];
+  const known: readonly string[] = Object.values(RECIPE_FLAG);
+  const unknown = flags.filter((f) => !known.includes(f));
+  if (unknown.length > 0) {
+    throw new Error(
+      `recipe ${u.id} carries unknown flag ${unknown.join(", ")}`,
+    );
+  }
+  return [...flags];
+}
+
+// A formation position attempts to convert its input with probability p and
+// keeps the input on a failed attempt, so upstream writes a tier as
+// {in: X 1, out: Y p, X 1-p}: the retained input comes back out as a
+// passthrough. The pack carries the netted {in: X p, out: Y p}, so the
+// passthrough never enters it. Anything but that exact shape throws. Exact
+// rationals keep p at 1/5, 2/5, ... (upstream's 0.8 passthrough is a double).
+export function netFormation(u: UpstreamRecipe): {
+  in: Stoich[];
+  out: Stoich[];
+} {
+  const inputs = toStoich(u.in);
+  const outputs = toStoich(u.out);
+  const input = inputs[0];
+  if (!input || inputs.length !== 1 || input.qty !== 1) {
+    throw new Error(
+      `recipe ${u.id} is a formation without one unit of one input`,
+    );
+  }
+
+  const products = outputs.filter((s) => s.item !== input.item);
+  const product = products[0];
+  if (!product || products.length !== 1) {
+    throw new Error(`recipe ${u.id} is a formation without one product`);
+  }
+  const p = new Fraction(product.qty);
+  if (p.compare(0) <= 0 || p.compare(1) > 0) {
+    throw new Error(
+      `recipe ${u.id} is a formation with yield ${product.qty}, outside 0 < p <= 1`,
+    );
+  }
+
+  const kept = new Fraction(1).sub(p);
+  const passthrough = outputs.find((s) => s.item === input.item);
+  const passthroughQty = new Fraction(passthrough?.qty ?? 0);
+  if (!passthroughQty.equals(kept)) {
+    throw new Error(
+      `recipe ${u.id} is a formation returning ${passthroughQty.valueOf()} ${input.item}, not 1 - p = ${kept.valueOf()}`,
+    );
+  }
+
+  const qty = p.valueOf();
+  return {
+    in: [{ item: input.item, qty }],
+    out: [{ item: product.item, qty }],
+  };
 }
 
 // Lift the catalyst charge off a transmuter recipe's inputs. Mutates `inputs`:
@@ -528,6 +642,112 @@ function stampWorldNodes(
     r.flags = [...(r.flags ?? []), "world-node"];
     delete r.cost;
   }
+}
+
+// A domain transfer exports from the domain whose key it spends, so it can only
+// run in the other one: transfer_tundra_* spends domain_key_tundra and runs in
+// jinlong. Upstream stamps no location on these rows, so the stamp is derived
+// from the key (domain_key_<location>) against the pack's two locations, and
+// the planner's area gate then blocks a same-domain transfer.
+const DOMAIN_TRANSFER_MACHINE = "__domain_transfer";
+const DOMAIN_KEY_PREFIX = "domain_key_";
+const DOMAIN_COUNT = 2;
+
+export function stampDomainTransferLocations(
+  recipes: Recipe[],
+  locationIds: readonly string[],
+): void {
+  if (locationIds.length !== DOMAIN_COUNT) {
+    throw new Error(
+      `domain transfers need ${DOMAIN_COUNT} locations, the pack has ${locationIds.length}: ${locationIds.join(", ")}`,
+    );
+  }
+
+  for (const r of recipes) {
+    if (!r.producers.includes(DOMAIN_TRANSFER_MACHINE)) continue;
+
+    const keys = r.in.filter((s) => s.item.startsWith(DOMAIN_KEY_PREFIX));
+    if (keys.length !== 1) {
+      throw new Error(`recipe ${r.id} does not spend exactly one domain key`);
+    }
+    const key = keys[0]!.item;
+    const home = key.slice(DOMAIN_KEY_PREFIX.length);
+    if (!locationIds.includes(home)) {
+      throw new Error(`recipe ${r.id} spends ${key}, which names no location`);
+    }
+    if (r.locations !== undefined) {
+      throw new Error(
+        `recipe ${r.id} is a domain transfer that already has locations`,
+      );
+    }
+    r.locations = locationIds.filter((l) => l !== home);
+  }
+}
+
+// Transfer directions read and validated against the game tables but left out
+// of the emitted pack, named by the key they spend. The jinlong direction waits
+// on a way to show an imported supply: without one, a tundra plan these
+// transfers would meet reads as unmet demand instead of an area shortfall.
+// Empty the list to ship every direction.
+export const OMITTED_TRANSFER_KEYS: readonly string[] = ["domain_key_jinlong"];
+
+// Drop every domain transfer that spends an omitted key, and the key items
+// themselves. Throws on a key the pack does not carry, when a kept row still
+// names an omitted item, or when a kept non-raw item loses its last producer.
+export function omitTransferDirections(
+  rows: { items: Item[]; recipes: Recipe[] },
+  keys: readonly string[] = OMITTED_TRANSFER_KEYS,
+): {
+  items: Item[];
+  recipes: Recipe[];
+  omittedItems: Set<string>;
+  omittedRecipes: Set<string>;
+} {
+  const omittedItems = new Set(keys);
+  for (const key of keys) {
+    if (!rows.items.some((i) => i.id === key)) {
+      throw new Error(`omitted transfer key ${key} is not in the pack`);
+    }
+  }
+
+  const omittedRecipes = new Set(
+    rows.recipes
+      .filter(
+        (r) =>
+          r.producers.includes(DOMAIN_TRANSFER_MACHINE) &&
+          r.in.some((s) => omittedItems.has(s.item)),
+      )
+      .map((r) => r.id),
+  );
+  const recipes = rows.recipes.filter((r) => !omittedRecipes.has(r.id));
+  for (const r of recipes) {
+    const named = [...r.in, ...r.out, ...(r.catalyst ?? [])].find((s) =>
+      omittedItems.has(s.item),
+    );
+    if (named) {
+      throw new Error(`recipe ${r.id} still names omitted item ${named.item}`);
+    }
+  }
+
+  // Item.raw was classified on the full row set. A non-raw item whose every
+  // producer was an omitted transfer would ship as an intermediate nothing in
+  // the pack makes.
+  const items = rows.items.filter((i) => !omittedItems.has(i.id));
+  const produced = new Set(recipes.flatMap((r) => r.out.map((s) => s.item)));
+  for (const item of items) {
+    if (!item.raw && !produced.has(item.id)) {
+      throw new Error(
+        `item ${item.id} loses its last producer to the omitted transfers`,
+      );
+    }
+  }
+
+  return {
+    items,
+    recipes,
+    omittedItems,
+    omittedRecipes,
+  };
 }
 
 function toStoich(map: Record<string, number>): Stoich[] {
@@ -779,7 +999,8 @@ async function buildI18nSidecar(
       SYNTHETIC_GAS_TRANSPORT_NAMES[locale];
 
     // The upstream recipe i18n includes entries for the identity recipes the
-    // collapse dropped; strip them so the coverage check matches the emitted
+    // collapse dropped and the omitted transfers; strip them so the coverage
+    // check matches the emitted
     // pack. Key on droppedRecipes (recipe ids) rather than droppedItems (item
     // ids) so a future substitution whose identity recipe id differs from the
     // item id still produces a clean i18n sidecar.
@@ -844,8 +1065,8 @@ function splitLocale(
       sets.dropped.droppedMachines.has(id)
     ) {
       // Upstream i18n carries a translation for an id the extractor dropped -
-      // a collapsed synthetic item or its machine. Neither appears in the
-      // pack, so drop the orphan key silently.
+      // a collapsed synthetic item or its machine, or an omitted transfer key.
+      // None appears in the pack, so drop the orphan key silently.
       continue;
     } else
       throw new Error(`i18n key items.${id} does not match any recipe-pack id`);

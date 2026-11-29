@@ -9,11 +9,14 @@
 //            multi-producer crafts (one craft per producer) and the five
 //            side tables (miner, gas miner, fluid pump, fluid consume, and
 //            fuel x power station)
-// What neither stage reaches is unmatched by design: the domain-transfer,
-// coupon and gate recipes have no table rows at all.
+// Formation recipes skip both stages and join the craft of their own id (see
+// joinFormation). What none of these reaches is unmatched by design: the
+// domain-transfer, coupon and gate recipes have no table rows at all.
 
 import { resolve } from "node:path";
+import Fraction from "fraction.js";
 import {
+  RECIPE_FLAG,
   TRANSPORT_KIND,
   type EnvironmentId,
   type Item,
@@ -36,6 +39,7 @@ const ITEM_PREFIX = "item_";
 // Pack item id -> AKEData id without the ITEM_PREFIX. Everything else matches
 // by name.
 const ITEM_ALIASES: Record<string, string> = {
+  "iron_bottle-liquid_water": "fbottle_iron_water",
   "iron_bottle-liquid_plant_grass_1": "fbottle_iron_grass_1",
   "iron_bottle-liquid_plant_grass_2": "fbottle_iron_grass_2",
   "copper_bottle-liquid_plant_grass_1": "fbottle_copper_grass_1",
@@ -79,14 +83,29 @@ const TUNDRA_DOMAIN = "domain_1";
 const DOMAIN_TRANSFER_MACHINE = "__domain_transfer";
 const DOMAIN_TRANSFER_VALUE = 1500;
 
-// Tundra hub items that the pack does not sell back through the transfer.
-const DOMAIN_TRANSFER_EXCLUDED: readonly string[] = [
-  "originium_ore",
-  "quartz_sand",
-  "iron_ore",
-];
+// The two transfer directions. Each spends one key of its own domain and
+// covers exactly the items FactoryItemTable.losslessDomainIds lists for that
+// domain. showInHubDomainIds is wider on domain_2 (it adds the fluids, the
+// gas jars, the scripts and a few products no transfer ships), so it cannot
+// name the set.
+const DOMAIN_TRANSFER_DIRECTIONS = [
+  {
+    prefix: "transfer_tundra_",
+    key: "domain_key_tundra",
+    domain: TUNDRA_DOMAIN,
+  },
+  {
+    prefix: "transfer_jinlong_",
+    key: "domain_key_jinlong",
+    domain: JINLONG_DOMAIN,
+  },
+] as const;
+
+// Formation recipes join the crafts of this building by id.
+const FORMATION_CRAFT_MACHINE = "magic_balancer_1";
 
 const MS_PER_SECOND = 1000;
+const PERCENT = 100;
 
 // The side tables stage 2 resolves, named once: the join hands the name back as
 // its answer and the shape checks name it in their messages.
@@ -101,18 +120,30 @@ const FUEL_ITEM_TABLE = "FactoryFuelItemTable";
 // of the stack, phase, power, location and size assertions while every count
 // below stays green, so the sets are asserted rather than reported.
 const UNJOINED_ITEMS: readonly string[] = [
+  "domain_key_jinlong",
   "domain_key_tundra",
   "jinlong_coupon",
   "tundra_coupon",
 ];
 
+// The formation_magic_* machines are the corpus vendor's stand-ins for a
+// formation position at one tier. A position is not a building, so the
+// building table has no row for any of them.
 const UNJOINED_MACHINES: readonly string[] = [
   "__domain_transfer",
+  "formation_magic_heng_1",
+  "formation_magic_heng_2",
+  "formation_magic_hui_1",
+  "formation_magic_hui_2",
+  "formation_magic_hui_3",
+  "formation_magic_hui_4",
+  "formation_magic_ming_1",
+  "formation_magic_ming_2",
+  "formation_magic_ming_3",
+  "formation_magic_ming_4",
   "liquid_clean_gate",
   "liquid_recycle_gate",
-  "settlement-jinlong",
   "settlement-jinlong_coupon",
-  "settlement-tundra",
   "settlement-tundra_coupon",
 ];
 
@@ -138,6 +169,9 @@ export interface AkeCraft {
   gasEnv: number;
   ingredients: AkeCraftGroupEntry[];
   outcomes: AkeCraftGroupEntry[];
+  // A second outcome made with probability prob (percent). Every craft carries
+  // the field; an unused one has an empty id.
+  byproduct: { id: string; count: number; prob: number };
 }
 
 export interface AkeCraftGroup {
@@ -151,7 +185,7 @@ export interface AkeItem {
 export interface AkeFactoryItem {
   phaseType: number;
   value: number;
-  showInHubDomainIds: string[];
+  losslessDomainIds: string[];
 }
 
 export interface AkeBuilding {
@@ -217,6 +251,8 @@ export interface AkeJoin {
   producerCrafts: Map<string, string[]>;
   // pack recipe id -> the table that resolved it, for the rows stage 1 leaves.
   sideTable: Map<string, string>;
+  // formation recipe id -> the craft of the same id, absent from the maps above.
+  formationCrafts: Map<string, string>;
   // Recipes no table models: domain transfer, coupon exchange, purification gate.
   unmatchedRecipes: string[];
   unmatchedItems: string[];
@@ -322,13 +358,20 @@ export function joinAndAssert(
 // recipe id. It reads the join rather than the craft table alone, so it runs
 // after joinAndAssert; a craft demanding an atmosphere the pack cannot name, or
 // which no pack recipe matched, fails the extract rather than losing the
-// requirement silently.
+// requirement silently. The one excuse is a craft that makes nothing but
+// ledger event items (`eventItems`, pack ids): AKEData keeps an ended event's
+// crafts after the corpus vendor drops its recipes.
 export function deriveEnvironments(
   ake: AkeSnapshot,
   join: AkeJoin,
+  eventItems: ReadonlySet<string>,
 ): Map<string, EnvironmentId> {
+  const akeEventItems = new Set([...eventItems].map(akeItemId));
   const recipeByCraft = new Map<string, string>();
   for (const [recipeId, craftId] of join.crafts) {
+    recipeByCraft.set(craftId, recipeId);
+  }
+  for (const [recipeId, craftId] of join.formationCrafts) {
     recipeByCraft.set(craftId, recipeId);
   }
   for (const [recipeId, craftIds] of join.producerCrafts) {
@@ -345,6 +388,7 @@ export function deriveEnvironments(
     const recipeId = recipeByCraft.get(craftId);
     if (!recipeId) {
       if (!environment) continue;
+      if (makesOnly(craft, akeEventItems)) continue;
       throw new Error(
         `craft ${craftId} demands a ${environment} atmosphere but matches no pack recipe`,
       );
@@ -368,6 +412,11 @@ export function deriveEnvironments(
   return environments;
 }
 
+function makesOnly(craft: AkeCraft, ids: ReadonlySet<string>): boolean {
+  const outcomes = craft.outcomes.flatMap((g) => g.group);
+  return outcomes.length > 0 && outcomes.every((e) => ids.has(e.id));
+}
+
 function craftEnvironment(
   craftId: string,
   craft: AkeCraft,
@@ -389,11 +438,14 @@ function craftEnvironment(
 // exchanges, the purification gates) has nothing to match against. A recipe
 // that mixes a shipped producer with an absent one is not excused - a stage-2
 // match needs a craft for every producer, so the leftover deserves a look.
+// Formation positions are not buildings either, but their recipes join by id
+// or throw, so they are never excused here.
 function expectedUnjoinedRecipes(
   recipes: Recipe[],
   ake: AkeSnapshot,
 ): string[] {
   return recipes
+    .filter((r) => !r.flags?.includes(RECIPE_FLAG.FORMATION))
     .filter((r) => r.producers.every((p) => !ake.buildings[akeMachineId(p)]))
     .map((r) => r.id);
 }
@@ -423,6 +475,7 @@ function joinRecipes(recipes: Recipe[], ake: AkeSnapshot): AkeJoin {
     crafts: new Map(),
     producerCrafts: new Map(),
     sideTable: new Map(),
+    formationCrafts: new Map(),
     unmatchedRecipes: [],
     unmatchedItems: [],
     unmatchedMachines: [],
@@ -430,6 +483,11 @@ function joinRecipes(recipes: Recipe[], ake: AkeSnapshot): AkeJoin {
   };
 
   for (const r of recipes) {
+    if (r.flags?.includes(RECIPE_FLAG.FORMATION)) {
+      join.formationCrafts.set(r.id, joinFormation(r, ake));
+      continue;
+    }
+
     const key = stoichKey(r);
     const producers = r.producers.map(akeMachineId);
 
@@ -460,6 +518,7 @@ function joinRecipes(recipes: Recipe[], ake: AkeSnapshot): AkeJoin {
       continue;
     }
 
+    assertNoUnspellableCraft(r, producers, craftIndex);
     const table = matchSideTable(r, producers, ake);
     if (table) join.sideTable.set(r.id, table);
     else join.unmatchedRecipes.push(r.id);
@@ -475,10 +534,17 @@ function joinRecipes(recipes: Recipe[], ake: AkeSnapshot): AkeJoin {
   return join;
 }
 
+// Stands in for the outcome half of the key of a craft whose outcome the pack
+// cannot spell (see outcomeKey). A pack outcome half is empty or carries `*`,
+// so no pack row can match it; assertNoUnspellableCraft looks such crafts up
+// by it.
+const UNSPELLABLE_OUTCOME = "!unspellable";
+
 function indexCrafts(ake: AkeSnapshot): Map<string, string[]> {
   const index = new Map<string, string[]>();
   for (const [craftId, craft] of Object.entries(ake.crafts)) {
-    const key = `${craft.machineId}|${flatKey(craft.outcomes)}|${flatKey(craft.ingredients)}`;
+    const outcome = outcomeKey(craft) ?? UNSPELLABLE_OUTCOME;
+    const key = `${craft.machineId}|${outcome}|${flatKey(craft.ingredients)}`;
     const bucket = index.get(key);
     if (bucket) bucket.push(craftId);
     else index.set(key, [craftId]);
@@ -494,16 +560,125 @@ function flatKey(groups: AkeCraftGroupEntry[]): string {
   return entries.sort().join(",");
 }
 
+// The outcome half of the craft key. A craft with a byproduct is keyed on the
+// expected yield the pack row must carry: outcome.count * (1 - prob) of the
+// outcome and byproduct.count * prob of the byproduct, so a change to either
+// count or to prob stops the row joining. This is the replace reading (a
+// byproduct round makes the byproduct instead of the outcome), which is the
+// corpus vendor's; whether the game replaces or adds is unverified from the
+// tables. A byproduct beside other than one outcome has no such reading and
+// gives undefined.
+function outcomeKey(craft: AkeCraft): string | undefined {
+  const byproduct = craft.byproduct;
+  if (byproduct.id === "") return flatKey(craft.outcomes);
+
+  const outcomes = craft.outcomes.flatMap((g) => g.group);
+  const outcome = outcomes[0];
+  if (!outcome || outcomes.length !== 1) return undefined;
+
+  const share = new Fraction(byproduct.prob, PERCENT);
+  const kept = new Fraction(1).sub(share).mul(outcome.count);
+  const made = share.mul(byproduct.count);
+  return [
+    `${outcome.id}*${kept.valueOf()}`,
+    `${byproduct.id}*${made.valueOf()}`,
+  ]
+    .sort()
+    .join(",");
+}
+
+// Join one formation recipe to the magic_balancer_1 craft of the same id: same
+// ingredient item, same outcome item, same duration, and in.qty and out.qty
+// both p times the craft count. The yield p is a corpus-only field - no
+// vendored table carries the per-tier probability - so it is held to
+// 0 < p <= 1 and equal on both sides, not to a table value.
+function joinFormation(r: Recipe, ake: AkeSnapshot): string {
+  const craft = ake.crafts[r.id];
+  if (!craft) {
+    throw new Error(`formation recipe ${r.id} has no akedata craft of its id`);
+  }
+  if (craft.machineId !== FORMATION_CRAFT_MACHINE) {
+    throw new Error(
+      `formation recipe ${r.id} matches a craft on ${craft.machineId}, not ${FORMATION_CRAFT_MACHINE}`,
+    );
+  }
+
+  const ingredients = craft.ingredients.flatMap((g) => g.group);
+  const outcomes = craft.outcomes.flatMap((g) => g.group);
+  const ingredient = ingredients[0];
+  const outcome = outcomes[0];
+  const input = r.in[0];
+  const output = r.out[0];
+  const hasByproduct = craft.byproduct.id !== "";
+  if (
+    !ingredient ||
+    !outcome ||
+    !input ||
+    !output ||
+    ingredients.length !== 1 ||
+    outcomes.length !== 1 ||
+    r.in.length !== 1 ||
+    r.out.length !== 1 ||
+    hasByproduct
+  ) {
+    throw new Error(
+      `formation recipe ${r.id} and its craft are not both one item in, one item out`,
+    );
+  }
+
+  if (
+    akeItemId(input.item) !== ingredient.id ||
+    akeItemId(output.item) !== outcome.id
+  ) {
+    throw new Error(
+      `formation recipe ${r.id} converts ${input.item} to ${output.item}, akedata ${ingredient.id} to ${outcome.id}`,
+    );
+  }
+
+  const p = new Fraction(input.qty).div(ingredient.count);
+  const pOut = new Fraction(output.qty).div(outcome.count);
+  if (!p.equals(pOut) || p.compare(0) <= 0 || p.compare(1) > 0) {
+    throw new Error(
+      `formation recipe ${r.id} in ${input.qty} / out ${output.qty} is not one yield 0 < p <= 1 of akedata ${ingredient.count} / ${outcome.count}`,
+    );
+  }
+
+  assertCraftTime(r, r.id, ake);
+  return r.id;
+}
+
 // The pack-side half of the craft key: the outputs and inputs as sorted
 // multisets. The catalyst side is deliberately absent - the extractor lifts the
 // transmuter charge off `in`, which is exactly the shape the craft table has.
 function stoichKey(r: Recipe): string {
-  const side = (rows: { item: string; qty: number }[]) =>
-    rows
-      .map((s) => `${akeItemId(s.item)}*${s.qty}`)
-      .sort()
-      .join(",");
-  return `${side(r.out)}|${side(r.in)}`;
+  return `${stoichSideKey(r.out)}|${stoichSideKey(r.in)}`;
+}
+
+function stoichSideKey(rows: { item: string; qty: number }[]): string {
+  return rows
+    .map((s) => `${akeItemId(s.item)}*${s.qty}`)
+    .sort()
+    .join(",");
+}
+
+// A recipe that joined no craft but shares a producer and its ingredients with
+// a craft whose outcome the pack cannot spell would have had to join that
+// craft: fail rather than let it fall to a side table or the unjoined list.
+function assertNoUnspellableCraft(
+  r: Recipe,
+  producers: string[],
+  craftIndex: Map<string, string[]>,
+): void {
+  const ingredients = stoichSideKey(r.in);
+  for (const p of producers) {
+    const craftId = craftIndex.get(
+      `${p}|${UNSPELLABLE_OUTCOME}|${ingredients}`,
+    )?.[0];
+    if (craftId === undefined) continue;
+    throw new Error(
+      `recipe ${r.id} would have to join craft ${craftId}, whose byproduct sits beside other than one outcome, which the pack cannot spell`,
+    );
+  }
 }
 
 function assertCraftTime(r: Recipe, craftId: string, ake: AkeSnapshot): void {
@@ -814,20 +989,48 @@ function assertLocations(machine: Machine, row: AkeBuilding): void {
 }
 
 // The domain transfer sells an item back to the hub for a fixed value, so both
-// the per-recipe quantity and the set of items it covers are derivable.
+// the per-recipe quantity and the set of items each direction covers are
+// derivable. A transfer spends exactly one key of its own direction and no
+// recipe makes a key, so no chain of transfers can fund itself.
 function assertDomainTransfer(
   items: Item[],
   recipes: Recipe[],
   ake: AkeSnapshot,
 ): void {
-  const transferred = new Set<string>();
+  const keys = new Set<string>(DOMAIN_TRANSFER_DIRECTIONS.map((d) => d.key));
+  for (const r of recipes) {
+    const key = r.out.find((s) => keys.has(s.item));
+    if (key) {
+      throw new Error(`recipe ${r.id} produces domain key ${key.item}`);
+    }
+  }
+
+  const transferred = new Map<string, Set<string>>(
+    DOMAIN_TRANSFER_DIRECTIONS.map((d) => [d.key, new Set<string>()]),
+  );
   for (const r of recipes) {
     if (!r.producers.includes(DOMAIN_TRANSFER_MACHINE)) continue;
+
+    const direction = DOMAIN_TRANSFER_DIRECTIONS.find((d) =>
+      r.id.startsWith(d.prefix),
+    );
+    if (!direction) {
+      throw new Error(
+        `recipe ${r.id} is a domain transfer of no known direction`,
+      );
+    }
+    const spent = r.in[0];
+    if (r.in.length !== 1 || spent?.item !== direction.key || spent.qty !== 1) {
+      throw new Error(
+        `recipe ${r.id} does not spend exactly one ${direction.key}`,
+      );
+    }
+
     const out = r.out[0];
     if (!out || r.out.length !== 1) {
       throw new Error(`recipe ${r.id} is a domain transfer without one output`);
     }
-    transferred.add(out.item);
+    transferred.get(direction.key)!.add(out.item);
 
     const row = ake.factoryItems[akeItemId(out.item)];
     if (!row) {
@@ -843,24 +1046,30 @@ function assertDomainTransfer(
     }
   }
 
-  const expected = new Set(
-    items
-      .filter((i) => !DOMAIN_TRANSFER_EXCLUDED.includes(i.id))
-      .filter((i) =>
-        ake.factoryItems[akeItemId(i.id)]?.showInHubDomainIds.includes(
-          TUNDRA_DOMAIN,
-        ),
-      )
-      .map((i) => i.id),
-  );
-  for (const id of expected) {
-    if (!transferred.has(id)) {
-      throw new Error(`item ${id} is a hub item with no domain transfer`);
+  for (const direction of DOMAIN_TRANSFER_DIRECTIONS) {
+    const actual = transferred.get(direction.key)!;
+    const expected = new Set(
+      items
+        .filter((i) =>
+          ake.factoryItems[akeItemId(i.id)]?.losslessDomainIds.includes(
+            direction.domain,
+          ),
+        )
+        .map((i) => i.id),
+    );
+    for (const id of expected) {
+      if (!actual.has(id)) {
+        throw new Error(
+          `item ${id} is a ${direction.domain} item with no ${direction.prefix} transfer`,
+        );
+      }
     }
-  }
-  for (const id of transferred) {
-    if (!expected.has(id)) {
-      throw new Error(`item ${id} has a domain transfer but is not a hub item`);
+    for (const id of actual) {
+      if (!expected.has(id)) {
+        throw new Error(
+          `item ${id} has a ${direction.prefix} transfer but is not a ${direction.domain} item`,
+        );
+      }
     }
   }
 }

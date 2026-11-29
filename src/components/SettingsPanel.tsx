@@ -198,31 +198,35 @@ export function SettingsPanel({
               })}
             </div>
           </section>
-          {/* The Events section (#144). */}
-          <section
-            className="settings-section"
-            aria-label={i18n.t("settings.events.title")}
-          >
-            <div className="settings-section-head">
-              <span className="settings-section-title">
-                {i18n.t("settings.events.title")}
-              </span>
-              <button
-                type="button"
-                className="settings-reset"
-                onClick={() => onOverridesChange({})}
-              >
-                {i18n.t("settings.events.reset")}
-              </button>
-            </div>
-            {rows.map((row) => (
-              <CohortRowView
-                key={row.cohort}
-                row={row}
-                onToggle={setOverride}
-              />
-            ))}
-          </section>
+          {/* The Events section (#144). A pack with no cohort shows none: a
+              heading and reset over nothing offer no choice, and a stale
+              stored override for a retired cohort stays inert. */}
+          {rows.length > 0 ? (
+            <section
+              className="settings-section"
+              aria-label={i18n.t("settings.events.title")}
+            >
+              <div className="settings-section-head">
+                <span className="settings-section-title">
+                  {i18n.t("settings.events.title")}
+                </span>
+                <button
+                  type="button"
+                  className="settings-reset"
+                  onClick={() => onOverridesChange({})}
+                >
+                  {i18n.t("settings.events.reset")}
+                </button>
+              </div>
+              {rows.map((row) => (
+                <CohortRowView
+                  key={row.cohort}
+                  row={row}
+                  onToggle={setOverride}
+                />
+              ))}
+            </section>
+          ) : null}
           {/* The Recipes section (#125), which renders its own
               .settings-section so the body stays a plain list of them. It reads
               last: it is by far the longest, so the three short controls above

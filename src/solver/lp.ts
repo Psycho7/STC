@@ -81,6 +81,8 @@ type LpRaw = Record<string, number> & {
   feasible?: boolean;
   result?: number;
   bounded?: boolean;
+  // The most negative unclamped tableau primal, 0 when none is negative.
+  lowestPrimal?: number;
 };
 
 // Soft penalty weights for the primary objective. Surplus is cheap to leave on
@@ -564,23 +566,28 @@ export function solveLp(input: LpInput): LpResult {
     relSlack(scaleFloor, Math.abs(demand.get(itemId) ?? 0));
 
   // Plan scale: the magnitude this plan operates at. Sizes the negative-primal
-  // assert below and the extraction's noise ceiling.
+  // floor below and the extraction's noise ceiling.
   let planScale = 1;
   for (const d of demand.values()) planScale = Math.max(planScale, Math.abs(d));
 
   // One pass: exact tableau primals, negatives clamped to 0 (a variable is
   // non-negative; a slightly negative basic value is the engine's row
-  // tolerance), zeros omitted as the engine's plain result omits them.
-  const solvePass = (model: LpModel): LpRaw => {
+  // tolerance), zeros omitted as the engine's plain result omits them. The
+  // lowest primal is kept for the tie-break acceptance step. Only pass 1, which
+  // has no pass to fall back to, asserts on it here; a tie-break pass must
+  // reach that step to be rejected instead of throwing.
+  const negativePrimalFloor = -NEGATIVE_PRIMAL_REL * planScale;
+  const solvePass = (model: LpModel, assertPrimals = false): LpRaw => {
     const read = readTableauPrimals(model);
     const raw = {
       feasible: read.feasible,
       bounded: read.bounded,
       result: read.result,
     } as LpRaw;
+    let lowest = 0;
     const assertFloor =
-      read.feasible && devAsserts()
-        ? -NEGATIVE_PRIMAL_REL * planScale
+      assertPrimals && read.feasible && devAsserts()
+        ? negativePrimalFloor
         : -Infinity;
     for (const [name, value] of read.primals) {
       if (value < assertFloor) {
@@ -588,12 +595,14 @@ export function solveLp(input: LpInput): LpResult {
           `solveLp: tableau primal ${name} = ${value} is below ${assertFloor}, more negative than engine tolerance`,
         );
       }
+      lowest = Math.min(lowest, value);
       if (value > 0) raw[name] = value;
     }
+    raw.lowestPrimal = lowest;
     return raw;
   };
 
-  const pass1 = solvePass(buildModel("primary"));
+  const pass1 = solvePass(buildModel("primary"), true);
   let lpResult: LpRaw;
   if (pass1.feasible === false || pass1.bounded === false) {
     // Infeasible or unbounded: skip the lex pass. A non-finite pass-1 objective
@@ -637,8 +646,21 @@ export function solveLp(input: LpInput): LpResult {
       }
       return true;
     };
+
+    // A tie-break pass with a primal below the negative-primal floor is
+    // rejected as well, in every build. javascript-lp-solver's phase-2 ratio
+    // test skips a blocking row whose ratio is positive but under 1e-8, so a
+    // pass it flags feasible can carry a large negative primal: a formation
+    // tier basic at 4e-8 in a row where a 1e6-cost transfer enters with
+    // coefficient ~1e6 (ratio 4e-14) is pivoted to -666. The cost cap's
+    // scaling feeds it: a sub-tolerance deficit (-5e-10) weighs 1e9 in the
+    // cost_cap row and buys 0.5 cost units, so the frozen pass fails the cost
+    // check and the retry with the big-M columns back in hits the skipped row.
+    // Clamping that primal to 0 would keep a vertex that breaks its rows, so
+    // the pass falls back exactly as a cost-invalid one does.
     const costValid = (raw: LpRaw): boolean =>
       raw.feasible !== false &&
+      (raw.lowestPrimal ?? 0) >= negativePrimalFloor &&
       Math.abs(primaryObjective(raw, recipes, items, costById) - costCap) <=
         costTol &&
       balanceHolds(raw);
@@ -777,8 +799,8 @@ export function solveLp(input: LpInput): LpResult {
 //    rate. Applied as min(PLAIN_SNAP_REL, |v|*PLAIN_SNAP_REL): absolute from 1
 //    up, relative below, so sub-unit rates keep their magnitude. Bounded on
 //    both sides by a witness. At 1e-6 it mis-snaps rates whose denominators
-//    legitimately run near 4e5 (copper-script43 with copper_ore capped at
-//    604395/10000 per second left copper_nugget 1/404078 short). At 1e-9 it
+//    legitimately run near 8e5 (copper-script43 with copper_ore capped at
+//    500019/10000 per second left copper_nugget 1/830554 short). At 1e-9 it
 //    misses the 3.5e-8 relative feasibility slop of the boundary pass on
 //    xiranite_enr_powder at 6/min.
 //  - SNAP_REL: snapDraw's window for landing a draw on its cap, the historical

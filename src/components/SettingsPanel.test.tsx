@@ -6,7 +6,9 @@
 // per-cohort switch storing exactly one override, the section reset clearing
 // all, the current/past pill following the pack's own version and the ended
 // events, the recipe
-// expansion, and the recipe toggles over the shipped pack. The harness mirrors
+// expansion, and the recipe toggles over the shipped pack. The shipped pack
+// carries no event cohort, so the Events rows are exercised on the shipped pack
+// plus the synthetic v1.5 chain (event-cohort.testkit). The harness mirrors
 // how App mounts the panel: an opener button flips it into the tree, and
 // onClose unmounts it.
 import { useState } from "react";
@@ -32,6 +34,7 @@ import {
   type EventCohortOverrides,
 } from "../data/availability";
 import { pack as realPack } from "../data/load";
+import { EVENT_COHORT, withEventCohort } from "../data/event-cohort.testkit";
 import type { Locale } from "../data/i18n";
 import {
   AREA_STORAGE_KEY,
@@ -42,25 +45,23 @@ import {
 afterEach(cleanup);
 afterEach(() => window.localStorage.clear());
 
-// A pack whose provenance is a LATER version (v9.9) carrying a few v1.5 rows,
-// so the cohort must read "past" and default off. Slicing the shipped pack's
-// v1.5 items/recipes keeps icons and names valid without hand-writing entity
-// literals.
 const NO_TARGETS: ReadonlySet<string> = new Set<string>();
 
-const pastPack: RecipePack = {
-  ...realPack,
-  source: { ...realPack.source, gameVersion: "v9.9" },
-  items: realPack.items.filter((i) => i.event === "v1.5").slice(0, 3),
-  recipes: realPack.recipes.filter((r) => r.event === "v1.5").slice(0, 2),
-};
+// The shipped pack plus the synthetic v1.5 chain. The pack's own version is
+// later than v1.5, so the cohort must read "past" and default off.
+const pastPack: RecipePack = withEventCohort(realPack);
 
-// The same rows re-tagged with the pack's own v9.9 cohort, whose event has not
-// ended: the "current" fixture, now that the shipped v1.5 event is over.
+// The same rows re-tagged with the pack's own cohort, which no ended event
+// lists: the "current" fixture.
+const ownCohort = packCohortOf(realPack);
 const currentPack: RecipePack = {
   ...pastPack,
-  items: pastPack.items.map((i) => ({ ...i, event: "v9.9" })),
-  recipes: pastPack.recipes.map((r) => ({ ...r, event: "v9.9" })),
+  items: pastPack.items.map((i) =>
+    i.event === EVENT_COHORT ? { ...i, event: ownCohort } : i,
+  ),
+  recipes: pastPack.recipes.map((r) =>
+    r.event === EVENT_COHORT ? { ...r, event: ownCohort } : r,
+  ),
 };
 
 function renderSettings({
@@ -183,7 +184,7 @@ test("Escape closes the panel", () => {
 test("an overlay click closes; a click inside the dialog does not", () => {
   const h = renderSettings();
   openPanel();
-  fireEvent.click(screen.getByText("Events"));
+  fireEvent.click(screen.getByText("Area"));
   expect(h.onClose).not.toHaveBeenCalled();
   fireEvent.click(document.querySelector(".settings-backdrop")!);
   expect(h.onClose).toHaveBeenCalledTimes(1);
@@ -259,17 +260,20 @@ test("the panel opens on the stored area, not the default", () => {
   expect(areaOption("Wuling").getAttribute("aria-pressed")).toBe("false");
 });
 
-test("the shipped pack's v1.5 row reads past, defaults off, with the default tag", () => {
-  // v1.5 is the shipped pack's own cohort, but its event has ended.
-  renderSettings();
+test("the shipped pack carries no cohort, so the panel has no Events section", () => {
+  // A stale stored override for a cohort that left the pack changes nothing.
+  renderSettings({ overrides: { "v1.5": true } });
   openPanel();
-  expect(screen.getByText("past")).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Events" })).toBeNull();
+  expect(screen.queryByText("Events")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Reset to defaults" }),
+  ).toBeNull();
+  expect(document.querySelectorAll(".settings-cohort")).toHaveLength(0);
+  expect(screen.queryByRole("switch")).toBeNull();
+  expect(screen.queryByText("past")).toBeNull();
   expect(screen.queryByText("current")).toBeNull();
-  expect(switchFor("v1.5").checked).toBe(false);
-  expect(screen.getByTestId("settings-default-tag").textContent).toBe(
-    "default",
-  );
-  expect(screen.getByText("11 items · 14 recipes")).toBeTruthy();
+  expect(screen.queryByTestId("settings-default-tag")).toBeNull();
 });
 
 test("a pack's own cohort whose event is running reads current and defaults on", () => {
@@ -277,7 +281,7 @@ test("a pack's own cohort whose event is running reads current and defaults on",
   openPanel();
   expect(screen.getByText("current")).toBeTruthy();
   expect(screen.queryByText("past")).toBeNull();
-  expect(switchFor("v9.9").checked).toBe(true);
+  expect(switchFor(ownCohort).checked).toBe(true);
   expect(screen.getByTestId("settings-default-tag").textContent).toBe(
     "default",
   );
@@ -290,11 +294,14 @@ test("a cohort from a later-version pack reads past and defaults off", () => {
   expect(screen.queryByText("current")).toBeNull();
   expect(switchFor("v1.5").checked).toBe(false);
   // No override anywhere: the row sits at the version-rule default.
-  expect(screen.getByTestId("settings-default-tag")).toBeTruthy();
+  expect(screen.getByTestId("settings-default-tag").textContent).toBe(
+    "default",
+  );
+  expect(screen.getByText("5 items · 6 recipes")).toBeTruthy();
 });
 
 test("flipping the switch stores exactly one cohort boolean", () => {
-  const h = renderSettings();
+  const h = renderSettings({ pack: pastPack });
   openPanel();
   fireEvent.click(switchFor("v1.5"));
   expect(h.onOverridesChange).toHaveBeenCalledTimes(1);
@@ -303,7 +310,7 @@ test("flipping the switch stores exactly one cohort boolean", () => {
 });
 
 test("a flip merges into the existing overrides and touches nothing else", () => {
-  const h = renderSettings({ overrides: { "v1.2": true } });
+  const h = renderSettings({ pack: pastPack, overrides: { "v1.2": true } });
   openPanel();
   fireEvent.click(switchFor("v1.5"));
   expect(h.onOverridesChange).toHaveBeenCalledWith({
@@ -313,7 +320,7 @@ test("a flip merges into the existing overrides and touches nothing else", () =>
 });
 
 test("the default tag disappears once an override exists for the row", () => {
-  renderSettings();
+  renderSettings({ pack: pastPack });
   openPanel();
   expect(screen.getByTestId("settings-default-tag")).toBeTruthy();
   fireEvent.click(switchFor("v1.5"));
@@ -323,7 +330,7 @@ test("the default tag disappears once an override exists for the row", () => {
 });
 
 test("the section reset clears every cohort override", () => {
-  const h = renderSettings({ overrides: { "v1.5": true } });
+  const h = renderSettings({ pack: pastPack, overrides: { "v1.5": true } });
   openPanel();
   expect(switchFor("v1.5").checked).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
@@ -331,19 +338,19 @@ test("the section reset clears every cohort override", () => {
   expect(h.onOverridesChange).toHaveBeenCalledWith({});
   expect(h.overrides()).toEqual({});
   // Applied back through the harness: the cohort is on the default rule again,
-  // which leaves the ended v1.5 event off.
+  // which leaves the past v1.5 cohort off.
   expect(switchFor("v1.5").checked).toBe(false);
 });
 
 test("the show-recipes expansion lists the cohort's recipes with machine and inputs", () => {
-  renderSettings();
+  renderSettings({ pack: pastPack });
   openPanel();
   expect(
     document.querySelectorAll('[data-testid="settings-recipe-row"]').length,
   ).toBe(0);
   fireEvent.click(screen.getByRole("button", { name: "Show recipes" }));
   const rows = document.querySelectorAll('[data-testid="settings-recipe-row"]');
-  expect(rows).toHaveLength(14);
+  expect(rows).toHaveLength(6);
   // Each row carries the localized machine label and the inputs summary.
   const first = rows[0]!;
   expect(first.textContent).toContain("machine ");
@@ -357,12 +364,12 @@ test("the show-recipes expansion lists the cohort's recipes with machine and inp
 });
 
 // #125's Recipes section. The counts below are measured against the shipped
-// pack and are meant to move only when the pack does: 28 items have more than
-// one producer, carrying 98 producer rows between them, and the 197 non-supply
-// recipes sit on 29 machines (ten of them listed twice, once per producer).
-const MULTI_PRODUCER_ITEMS = 28;
-const PRODUCER_ROWS = 98;
-const MACHINE_GROUPS = 29;
+// pack and are meant to move only when the pack does: 35 items have more than
+// one producer, carrying 123 producer rows between them, and the 228 non-supply
+// recipes sit on 40 machines (ten of them listed twice, once per producer).
+const MULTI_PRODUCER_ITEMS = 35;
+const PRODUCER_ROWS = 123;
+const MACHINE_GROUPS = 40;
 
 function itemGroups(): NodeListOf<HTMLElement> {
   return document.querySelectorAll('[data-testid="settings-item-group"]');
@@ -391,14 +398,23 @@ function filterRecipes(value: string): void {
 }
 
 // Recipes reads last: it is the longest section by far, and the three short
-// controls above it stay reachable without scrolling past 98 producer rows.
-test("the panel's sections read Locale, Area, Events, Recipes", () => {
+// controls above it stay reachable without scrolling past 123 producer rows.
+function sectionLabels(): (string | null)[] {
+  return [...document.querySelectorAll<HTMLElement>(".settings-section")].map(
+    (s) => s.getAttribute("aria-label"),
+  );
+}
+
+test("the shipped pack's sections read Locale, Area, Recipes", () => {
   renderSettings();
   openPanel();
-  const labels = [
-    ...document.querySelectorAll<HTMLElement>(".settings-section"),
-  ].map((s) => s.getAttribute("aria-label"));
-  expect(labels).toEqual(["Language", "Area", "Events", "Recipes"]);
+  expect(sectionLabels()).toEqual(["Language", "Area", "Recipes"]);
+});
+
+test("a pack with a cohort reads Locale, Area, Events, Recipes", () => {
+  renderSettings({ pack: pastPack });
+  openPanel();
+  expect(sectionLabels()).toEqual(["Language", "Area", "Events", "Recipes"]);
 });
 
 test("the default recipe view is the multi-producer items, one row per producer", () => {

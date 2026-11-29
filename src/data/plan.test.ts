@@ -17,6 +17,12 @@ import {
 import { gzipBytes } from "./encoding/gzip";
 import { bytesToBase64url } from "./encoding/base64url";
 import { makePack } from "../solver/closed-form-fixtures";
+import {
+  EVENT_COHORT,
+  EVENT_LUNG,
+  EVENT_POLY,
+  withEventCohort,
+} from "./event-cohort.testkit";
 import { parsePerMinToRatePerSec } from "./rate-format";
 
 // defaultPlan carries valid targets and a matching schemaVersion, the clean
@@ -223,6 +229,28 @@ describe("validatePlan - rational wire fields", () => {
     expect(validatePlan(plan, pack)?.kind).toBe("unknown-target-item");
   });
 
+  // The v1.5 event rows left the shipped pack with the vendor. A link that
+  // still names one of their items takes the path any unknown id takes: the
+  // same structured error, whether the id is a target or an input override.
+  it.each(["activity_xiranite_lung", "no_such_item"])(
+    "loads a wire payload naming %s to the unknown-item errors",
+    async (itemId) => {
+      expect(pack.items.some((i) => i.id === itemId)).toBe(false);
+      const asTarget = basePlan();
+      asTarget.targets = [{ itemId, ratePerSec: { num: "1", denom: "1" } }];
+      expect(await loadPlan(await encodePlan(asTarget), pack)).toEqual({
+        kind: "error",
+        error: { kind: "unknown-target-item", itemId },
+      });
+      const asInput = basePlan();
+      asInput.itemOverrides = [{ itemId }];
+      expect(await loadPlan(await encodePlan(asInput), pack)).toEqual({
+        kind: "error",
+        error: { kind: "unknown-item-override", itemId },
+      });
+    },
+  );
+
   it("rejects a recipeCost referencing an unknown recipe", () => {
     const plan = basePlan();
     plan.recipeCosts = new Map([["no_such_recipe", { num: "5", denom: "2" }]]);
@@ -346,8 +374,12 @@ describe("validatePlan - rational wire fields", () => {
 
 // The availability seam: with a map of unavailable recipe ids, an item whose
 // producers all sit in the map is a blocked target, carrying the cause that
-// switched them off. The plan itself still validates.
+// switched them off. The plan itself still validates. The event cases run on
+// the shipped pack plus the synthetic v1.5 chain; the shipped pack itself
+// carries no event content.
 describe("blockedTargets", () => {
+  const eventPack = withEventCohort(pack);
+
   // Causes keyed like the availability core hands them over, one kind per
   // helper so the precedence can be pinned per kind.
   function causesFor(
@@ -364,10 +396,10 @@ describe("blockedTargets", () => {
     );
   }
 
-  const v15Ids = pack.recipes
-    .filter((r) => r.event === "v1.5")
+  const v15Ids = eventPack.recipes
+    .filter((r) => r.event === EVENT_COHORT)
     .map((r) => r.id);
-  const v15 = causesFor(v15Ids, { kind: "event", cohort: "v1.5" });
+  const v15 = causesFor(v15Ids, { kind: "event", cohort: EVENT_COHORT });
   // No item-level causes: the hand-built recipe maps above speak for the item.
   const NO_ITEM_CAUSES: ReadonlyMap<string, ProducerUnavailableCause> =
     new Map();
@@ -379,29 +411,20 @@ describe("blockedTargets", () => {
   }
 
   it("names the event cohort when every producer is switched off", () => {
-    // activity_xiranite_lung's only producer is the v1.5 event recipe of the
-    // same id.
+    // The fixture lung's only producer is the v1.5 event recipe of the same id.
     expect(
-      blockedTargets(
-        targeting("activity_xiranite_lung"),
-        pack,
-        v15,
-        NO_ITEM_CAUSES,
-      ),
+      blockedTargets(targeting(EVENT_LUNG), eventPack, v15, NO_ITEM_CAUSES),
     ).toEqual([
-      {
-        itemId: "activity_xiranite_lung",
-        cause: { kind: "event", cohort: "v1.5" },
-      },
+      { itemId: EVENT_LUNG, cause: { kind: "event", cohort: EVENT_COHORT } },
     ]);
   });
 
   it("blocks nothing with an empty set (the default)", () => {
-    expect(validatePlan(targeting("activity_xiranite_lung"), pack)).toBeNull();
+    expect(validatePlan(targeting(EVENT_LUNG), eventPack)).toBeNull();
     expect(
       blockedTargets(
-        targeting("activity_xiranite_lung"),
-        pack,
+        targeting(EVENT_LUNG),
+        eventPack,
         new Map(),
         NO_ITEM_CAUSES,
       ),
@@ -421,27 +444,24 @@ describe("blockedTargets", () => {
   });
 
   it("accepts an item with a partially available producer set", () => {
-    // jinlong_coupon has 12 always-on producers besides the two v1.5 event
-    // exchanges; switching the cohort off must not make it untargetable.
+    // jinlong_coupon has 12 always-on producers besides the fixture's v1.5
+    // event exchange; switching the cohort off must not make it untargetable.
     expect(
-      blockedTargets(targeting("jinlong_coupon"), pack, v15, NO_ITEM_CAUSES),
+      blockedTargets(
+        targeting("jinlong_coupon"),
+        eventPack,
+        v15,
+        NO_ITEM_CAUSES,
+      ),
     ).toEqual([]);
   });
 
   it("carries an area cause when the area is what hides the producers", () => {
     const causes = causesFor(v15Ids, { kind: "area", area: "tundra" });
     expect(
-      blockedTargets(
-        targeting("activity_xiranite_lung"),
-        pack,
-        causes,
-        NO_ITEM_CAUSES,
-      ),
+      blockedTargets(targeting(EVENT_LUNG), eventPack, causes, NO_ITEM_CAUSES),
     ).toEqual([
-      {
-        itemId: "activity_xiranite_lung",
-        cause: { kind: "area", area: "tundra" },
-      },
+      { itemId: EVENT_LUNG, cause: { kind: "area", area: "tundra" } },
     ]);
   });
 
@@ -479,22 +499,26 @@ describe("blockedTargets", () => {
   });
 
   it("names the item's own off cohort over its producers' area", () => {
-    // Over the shipped pack in the tundra with default settings, each of these
-    // is a v1.5 event item whose every producer is jinlong-only. The banner
-    // must name the cohort, as the picker hint and shortfall strip do.
+    // In the tundra with default settings, the fixture's event_poly is a v1.5
+    // event item whose every producer is jinlong-only. The banner must name
+    // the cohort, as the picker hint and shortfall strip do.
     const settings = { eventOverrides: {}, area: "tundra" };
-    const recipeCauses = unavailableCauses(pack, settings);
-    const itemCauses = unavailableItems(pack, settings);
-    for (const itemId of [
-      "activity_copper_poly",
-      "activity_copper_poly_gas",
-      "activity_xiranite_enr_box",
-    ]) {
-      expect(itemCauses.get(itemId)).toEqual({ kind: "event", cohort: "v1.5" });
-      expect(
-        blockedTargets(targeting(itemId), pack, recipeCauses, itemCauses),
-      ).toEqual([{ itemId, cause: { kind: "event", cohort: "v1.5" } }]);
-    }
+    const recipeCauses = unavailableCauses(eventPack, settings);
+    const itemCauses = unavailableItems(eventPack, settings);
+    const cohortCause = { kind: "event", cohort: EVENT_COHORT };
+    expect(recipeCauses.get(EVENT_POLY)).toEqual({
+      kind: "area",
+      area: "tundra",
+    });
+    expect(itemCauses.get(EVENT_POLY)).toEqual(cohortCause);
+    expect(
+      blockedTargets(
+        targeting(EVENT_POLY),
+        eventPack,
+        recipeCauses,
+        itemCauses,
+      ),
+    ).toEqual([{ itemId: EVENT_POLY, cause: cohortCause }]);
   });
 
   it("carries a manual cause naming the recipe the user switched off", () => {
@@ -504,36 +528,33 @@ describe("blockedTargets", () => {
     }));
     // The recipe id is the whole point of the manual kind: it names the toggle.
     expect(
-      blockedTargets(
-        targeting("activity_xiranite_lung"),
-        pack,
-        causes,
-        NO_ITEM_CAUSES,
-      ),
+      blockedTargets(targeting(EVENT_LUNG), eventPack, causes, NO_ITEM_CAUSES),
     ).toEqual([
-      {
-        itemId: "activity_xiranite_lung",
-        cause: { kind: "manual", recipeId: "activity_xiranite_lung" },
-      },
+      { itemId: EVENT_LUNG, cause: { kind: "manual", recipeId: EVENT_LUNG } },
     ]);
   });
 
   it("reports the outermost cause when producers are off for different reasons", () => {
-    // jinlong_coupon's 14 producers: the two event exchanges land on a manual
-    // cause, everything else on an area cause, so the area cause wins.
-    const producers = pack.recipes.filter((r) =>
+    // jinlong_coupon's 13 producers: the fixture's event exchange lands on a
+    // manual cause, everything else on an area cause, so the area cause wins.
+    const producers = eventPack.recipes.filter((r) =>
       r.out.some((o) => o.item === "jinlong_coupon" && o.qty > 0),
     );
     const causes = new Map<string, ProducerUnavailableCause>(
       producers.map((r) => [
         r.id,
-        r.event === "v1.5"
+        r.event === EVENT_COHORT
           ? { kind: "manual", recipeId: r.id }
           : { kind: "area", area: "tundra" },
       ]),
     );
     expect(
-      blockedTargets(targeting("jinlong_coupon"), pack, causes, NO_ITEM_CAUSES),
+      blockedTargets(
+        targeting("jinlong_coupon"),
+        eventPack,
+        causes,
+        NO_ITEM_CAUSES,
+      ),
     ).toEqual([
       { itemId: "jinlong_coupon", cause: { kind: "area", area: "tundra" } },
     ]);

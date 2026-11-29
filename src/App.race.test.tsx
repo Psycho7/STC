@@ -48,11 +48,20 @@ vi.mock("./canvas/layout", async (importOriginal) => {
   };
 });
 
+// The availability cases need an event chain: the shipped pack plus the
+// synthetic v1.5 cohort.
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
+});
+
 import App from "./App";
 import { defaultPlan, encodePlan, loadPlan, validatePlan } from "./data/plan";
 import { pack } from "./data/load";
 import { EVENT_COHORT_OVERRIDES_STORAGE_KEY } from "./data/storage-keys";
 import { LUNG_PLAN, flipStoredOverrides } from "./App.testkit";
+import { EVENT_LUNG } from "./data/event-cohort.testkit";
 
 // Plan B: the default plan minus its last target, distinguishable by row count.
 async function encodePlanB(): Promise<string> {
@@ -98,7 +107,7 @@ async function releaseAndExpectInvalidated(): Promise<void> {
     ...LUNG_PLAN,
     targets: [
       {
-        itemId: "activity_xiranite_lung",
+        itemId: EVENT_LUNG,
         ratePerSec: { num: "10", denom: "1" },
       },
     ],
@@ -318,9 +327,9 @@ test("an edit made while a hash navigation is landing is refused", async () => {
   expect(byId.get("copper_bottle")).toEqual({ num: "2", denom: "1" });
 });
 
-// The lung plan's cohort switched on: v1.5 defaults off now that its event has
-// ended, so the availability cases below seed this before mount to start from
-// a solved lung plan.
+// The lung plan's cohort switched on: v1.5 is a past cohort and defaults off,
+// so the availability cases below seed this before mount to start from a
+// solved lung plan.
 const LUNG_ON = '{"v1.5": true}';
 
 // The availability rejection is not a refusal like the one above: the edit has

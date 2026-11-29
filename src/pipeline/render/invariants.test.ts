@@ -16,7 +16,7 @@ import {
 } from "./invariants";
 import {
   CLOSED_FORM_FIXTURES,
-  withoutGasMachines,
+  withLegacyRoutesOnly,
 } from "../../solver/closed-form-fixtures";
 import { solveForRender } from "../solveForRender";
 import { rationalFromString } from "./rational";
@@ -1712,7 +1712,7 @@ describe("checkUnitOutflowVsProduction", () => {
 // 1/sec and clone the plan so mutations never leak between tests. Fixtures
 // whose shape only forms on the pre-gas-machine routes (game v1.4 rerouted the
 // xiranite chain) pass legacyPack to keep their premise.
-const legacyPack: RecipePack = withoutGasMachines(fullPack);
+const legacyPack: RecipePack = withLegacyRoutesOnly(fullPack);
 
 function mutableArgs(
   recipeIds: string[],
