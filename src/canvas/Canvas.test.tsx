@@ -322,15 +322,18 @@ test("status annotation reflects the status prop", () => {
 });
 
 // React Flow's root is a z-index 0 stacking context. The captions must render
-// inside it, where they are ordered below the renderer's cards; as its
-// siblings they would outrank every card. CI runs no e2e, so this is the
-// guard on the structure the stacking depends on.
-test("the HUD captions render inside the React Flow root", () => {
+// directly inside it, where they are ordered below the renderer's cards; as
+// its siblings, or deeper inside a panel, they would outrank every card. CI
+// runs no e2e, so this is the guard on the structure the stacking depends on.
+test("the HUD captions are direct children of the React Flow root", () => {
   const { container } = renderCanvas([], []);
   const captions = [...container.querySelectorAll(".canvas-annot")];
   expect(captions).toHaveLength(3);
   for (const caption of captions) {
-    expect(caption.closest(".react-flow"), caption.className).not.toBeNull();
+    expect(
+      caption.parentElement?.classList.contains("react-flow"),
+      caption.className,
+    ).toBe(true);
   }
 });
 
