@@ -8,7 +8,7 @@
 // deliberate behaviour changes, and the question this test now answers is which
 // lines they reach. Every field of every other edge and node must still match
 // the extraction byte for byte, and the keys that do differ must be exactly the
-// ones the six tables below enumerate. The ratchet tables in the e2e geometry
+// ones the five tables below enumerate. The ratchet tables in the e2e geometry
 // audit cannot say that:
 // every cell is an upper bound compared with toBeLessThanOrEqual, so a
 // relocation that lowers a count passes silently. A whole-scene diff cannot say
@@ -382,7 +382,7 @@ const MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
 const edgeHeadOf = (key: string): string | null =>
   /^edge:(e:\d+):/.exec(key)?.[1] ?? null;
 
-// The sixth named delta: family S (see MOVED) moves these cards inside their
+// The fifth named delta: family S (see MOVED) moves these cards inside their
 // layers, and family C shifts the cards right of a gap its grouped chips
 // widened. A listed node may differ
 // in x or y; every other node still compares exact, and a listed node that
@@ -447,8 +447,11 @@ const nodeIdOf = (key: string): string | null =>
 // did. Keyed by the full edge id and narrower than MOVED -- only the three seat
 // fields of a listed edge may differ -- because A moves no polyline, column,
 // level or node placement, and the test should keep saying so.
+// CHIP_CARD_CLEARANCE (2026-09-24) also stood each of these seats the
+// clearance past the card edge it dodges, within the same three fields; the
+// RULE seats it moved all sat in plans whose fixtures the 1.7 refresh rewrote.
 //
-// All six tables compose: an unlisted key still compares exact, the union of
+// All five tables compose: an unlisted key still compares exact, the union of
 // what they permit is the whole permitted delta, and a listed edge that stops
 // differing fails whichever table lists it, so no list can rot into a blanket
 // waiver.
@@ -465,19 +468,6 @@ const CHIP_SEATS_MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
   "rot-bottled_rec_hp_1": ["e:4:u:class:q:4->u:class:q:5:plant_moss_1"],
   "rot-proc_bomb_1": ["e:4:u:class:q:4->u:class:q:5:plant_bbflower_1"],
 };
-
-// The fifth named delta: CHIP_CARD_CLEARANCE (2026-09-24) stands every slide
-// seat the clearance past the card edge it dodges and grows the box the rule
-// seat is tested with, so two kinds of seat moved and nothing else did. The
-// thirteen seats the slide already stamped shifted by exactly the clearance
-// and stay covered by CHIP_SEATS_MOVED above; these are the five RULE seats
-// that landed flush on a foreign card and slid off it (multi6 e:28, script43
-// e:14, script43-xiranite e:14, copper-script43 e:18 and e:34 -- e:34 off a
-// port-furniture strip, the only blocker family the raw card gap cannot see).
-// Same three fields as CHIP_SEATS_MOVED: the clearance moves no polyline,
-// column, level or node placement.
-const CHIP_CLEARANCE_SEATS: Readonly<Record<string, ReadonlyArray<string>>> =
-  {};
 
 // The third named delta: family H gives a fan-out trunk with no near member a
 // far owner, and that owner's item shape seats the trunk's total where it drew
@@ -542,17 +532,11 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       const seats = CHIP_SEATS_MOVED[scenario.id] ?? [];
       const seated = FAR_OWNERS_SEATED[scenario.id] ?? [];
       const swapped = COLUMNS_SWAPPED[scenario.id] ?? [];
-      const cleared = CHIP_CLEARANCE_SEATS[scenario.id] ?? [];
       const movedNodes = NODES_MOVED[scenario.id] ?? [];
       const seatKeys = new Map<string, string>();
       for (const id of seats) {
         for (const field of SEAT_FIELDS)
           seatKeys.set(`edge:${id}.${field}`, id);
-      }
-      const clearanceKeys = new Map<string, string>();
-      for (const id of cleared) {
-        for (const field of SEAT_FIELDS)
-          clearanceKeys.set(`edge:${id}.${field}`, id);
       }
       const totalKeys = new Map<string, string>();
       for (const id of seated) {
@@ -569,7 +553,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       const seatsSeen = new Set<string>();
       const seatedSeen = new Set<string>();
       const swappedSeen = new Set<string>();
-      const clearedSeen = new Set<string>();
       const movedNodesSeen = new Set<string>();
       for (const key of new Set([...lhs.keys(), ...rhs.keys()])) {
         if (Object.is(lhs.get(key), rhs.get(key))) continue;
@@ -582,8 +565,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
         if (owner !== undefined) seatedSeen.add(owner);
         const slot = slotKeys.get(key);
         if (slot !== undefined) swappedSeen.add(slot);
-        const clearance = clearanceKeys.get(key);
-        if (clearance !== undefined) clearedSeen.add(clearance);
         const node = nodeIdOf(key);
         const head = edgeHeadOf(key);
         if (node !== null && movedNodes.includes(node))
@@ -592,8 +573,7 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
         else if (
           seat === undefined &&
           owner === undefined &&
-          slot === undefined &&
-          clearance === undefined
+          slot === undefined
         )
           unexpected.push(`${key}: ${lhs.get(key)} -> ${rhs.get(key)}`);
       }
@@ -606,7 +586,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       expect([...seatsSeen].sort()).toEqual([...seats].sort());
       expect([...seatedSeen].sort()).toEqual([...seated].sort());
       expect([...swappedSeen].sort()).toEqual([...swapped].sort());
-      expect([...clearedSeen].sort()).toEqual([...cleared].sort());
       expect([...movedNodesSeen].sort()).toEqual([...movedNodes].sort());
     }, 600_000);
   }
