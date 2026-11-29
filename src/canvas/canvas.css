@@ -1455,8 +1455,9 @@
    Painted on the flow root only, never on .react-flow__pane: the pane sits
    inside .react-flow__renderer, which is a z-index 4 stacking context, so an
    opaque pane fill would hide every sibling overlay below z 4 (the canvas
-   annotations). The root is static and covers the same box, so the canvas reads
-   identically while the whole renderer subtree stays transparent. */
+   annotations). The root's own background paints beneath all of its children
+   and covers the same box, so the canvas reads identically while the whole
+   renderer subtree stays transparent. */
 .ak-canvas-theme .react-flow {
   background: var(--ak-bg-canvas);
 }
@@ -1623,12 +1624,14 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   pointer-events: none;
-  /* Decorative captions lose to graph content. Below .react-flow__renderer
-     (z 4), which holds every node, edge, chip and bus band, so nothing the user
-     pans into a corner is overprinted; above the flow root's canvas fill, which
-     is unpositioned, so the captions still read over empty canvas. The cost is
-     that a card parked under a corner hides that caption, which is the right
-     priority for chrome. */
+  /* Decorative captions lose to graph content. React Flow pins its root
+     (.react-flow) at position: relative; z-index: 0, a stacking context, so
+     the captions are rendered inside it (Canvas.tsx) and this z-index is
+     weighed against its children: below .react-flow__renderer (z 4), which
+     holds every node, edge and chip, so nothing the user pans into a corner is
+     overprinted; above the root's own canvas fill, so the captions still read
+     over empty canvas. The cost is that a card parked under a corner hides
+     that caption, which is the right priority for chrome. */
   z-index: 2;
 }
 .ak-canvas-theme .canvas-annot.top-left {

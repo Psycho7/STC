@@ -321,6 +321,28 @@ test("status annotation reflects the status prop", () => {
   ).toBe("STATUS · SOLVING");
 });
 
+// React Flow's root is a z-index 0 stacking context. The captions must render
+// inside it, where they are ordered below the renderer's cards; as its
+// siblings they would outrank every card. CI runs no e2e, so this is the
+// guard on the structure the stacking depends on.
+test("the HUD captions render inside the React Flow root", () => {
+  const { container } = renderCanvas([], []);
+  const captions = [...container.querySelectorAll(".canvas-annot")];
+  expect(captions).toHaveLength(3);
+  for (const caption of captions) {
+    expect(caption.closest(".react-flow"), caption.className).not.toBeNull();
+  }
+});
+
+test("the HUD captions are hidden from assistive tech", () => {
+  const { container } = renderCanvas([], []);
+  const captions = [...container.querySelectorAll(".canvas-annot")];
+  expect(captions).toHaveLength(3);
+  for (const caption of captions) {
+    expect(caption.getAttribute("aria-hidden"), caption.className).toBe("true");
+  }
+});
+
 // The canvas is a pan surface, so an opaque screen-fixed control in a corner
 // hides whatever card or chip pans under it. The canvas carries no HUD controls
 // of its own; the only overlay left is the React Flow viewport panel
