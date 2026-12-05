@@ -6,8 +6,9 @@
 // - battery5-xiranite: e:7 into q:28 is pinned at 3766 but descended at the
 //   next arrival slot (3718), joining the row 48 units before the dot with the
 //   Ferrium e:5 vertical between.
-// - multi6: the sewage members e:27 / e:31 took the target row itself as
-//   their jog level and rode it ~3300 units to the fan-in column, undotted.
+// - multi6: the sewage members out of q:27 and q:29 (e:24 and e:28 since the
+//   game 1.7 refresh renumbered the plan's edges) took the target row itself
+//   as their jog level and rode it ~3300 units to the fan-in column, undotted.
 
 import { describe, it, expect } from "vitest";
 import type { Edge } from "@xyflow/react";
@@ -88,7 +89,7 @@ describe("fan-in pin survives the jog", () => {
     const byId = nodeIndexOf(laid.nodes);
     const target = "u:surplus:liquid_sewage";
     const dotX = faninDotX(laid.edges, target, byId);
-    for (const prefix of ["e:27:", "e:31:"]) {
+    for (const prefix of ["e:24:", "e:28:"]) {
       const member = laid.edges.find(
         (e) => e.id.startsWith(prefix) && e.target === target,
       );

@@ -32,15 +32,15 @@ const BOUNDARY_NODE = "u:in:copper_ore";
 // with traffic on both sides: a left drag crosses the corridors its neighbours
 // were routed through, which is the stale-stamp state the polyline audits
 // exist to catch (the routing passes replayed at drag-stop re-route those
-// edges; a stale plan leaves them through the card). The plan step asked for
-// the default plan's mid-graph card; there a 120-unit left drag provably lands
-// on no kept corridor at all -- the stale picture is segment-for-segment the
-// replayed one, so the case would assert nothing on develop -- and the only
-// default corridor a longer arm can reach (277+ units out) seats its fanout
-// chips over their own source ports even on the replayed plan. gas-web's card
-// bites at exactly 120 and replays fully clean, landing window included.
+// edges; a stale plan leaves them through the card). The card is gas-web's
+// filter_core Packaging Unit: dragged left it lands on the Xiragen supply
+// riser into the Gas Reactor Globe, which stale stamps leave inside its padded
+// box (a graze along its left border). It is no fan-out member, so the drop
+// squeezes no trunk's chip room and the chip count holds. A Cuprium fan-out
+// member does not qualify: squeezing its gap legitimately demotes the trunk
+// and drops the total chip.
 const MIDGRAPH_SCENARIO = "gas-web";
-const MIDGRAPH_NODE = "u:class:q:2";
+const MIDGRAPH_NODE = "u:class:q:1";
 
 // Park the dragged card in the middle of the pane before reaching for it. The
 // census camera centres the PLAN, which on a wide plan can leave this card
@@ -79,11 +79,10 @@ const DRAG_DY_GRAPH = 60;
 // every port ROW where it was, which is the case the y-anchored staleness rules
 // cannot see.
 const DRAG_DX_GRAPH = -60;
-// The mid-graph arm, the plan-prescribed 120: on gas-web it drops the dragged
-// card straight onto three corridors its neighbours kept, and every landing
-// the drag threshold allows (107 to 120, see DRAG_SLACK_PX below) stays inside
-// that biting span.
-const DRAG_DX_MIDGRAPH = -120;
+// The mid-graph arm. The stale riser grazes the card for landings from 139
+// units out to at least 180, and every landing the drag threshold allows (147
+// to 160, see DRAG_SLACK_PX below) stays inside that biting span.
+const DRAG_DX_MIDGRAPH = -160;
 // React Flow swallows the first few pointer pixels as its drag threshold, so
 // the card lands a little short of the pointer travel.
 const DRAG_SLACK_PX = 8;

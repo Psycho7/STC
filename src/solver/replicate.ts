@@ -26,9 +26,10 @@ import { rationalFromString, type ItemTarget } from "../data/targets";
  *    member, lazily on first reach. Recursing past the SCC follows its boundary
  *    input edges (edges entering from non-SCC sources).
  *  - A byproduct-shared producer (supplies a multi-member SCC member across the
- *    boundary via a non-primary output) emits one shared replica at its full LP
- *    rate, like an AP. Every reach routes here, so primary and boundary paths
- *    converge on the single replica.
+ *    boundary via a non-primary output, or has two or more of its output items
+ *    drawn by running consumers) emits one shared replica at its full LP rate,
+ *    like an AP. Every reach routes here, so all its consumer paths converge on
+ *    the single replica.
  *  - Any other producer replicates per consumer: each consumer call creates its
  *    own Replica with that consumer's rate share.
  *
@@ -156,11 +157,12 @@ type ReplicateState = {
   // synthetic target-output role in assignSplitRoles).
   readonly targetItemsByRecipe: Map<RecipeId, Set<ItemId>>;
   // Producers that feed an SCC member across the boundary for a non-primary
-  // output (a byproduct supply). Their rate is fixed by their primary-output
-  // demand, so they emit once as a shared replica at full LP rate (AP-shared
-  // discipline) and their inputs are walked once. Stops the boundary byproduct
-  // demand from minting extra per-consumer copies and re-walking the producer's
-  // input chain.
+  // output (a byproduct supply), or whose running consumers draw two or more
+  // of their output items. Their rate is fixed by the LP, not by any one
+  // item's demand, so they emit once as a shared replica at full LP rate
+  // (AP-shared discipline) and their inputs are walked once. Stops a byproduct
+  // demand from minting extra per-consumer copies and re-walking the
+  // producer's input chain.
   readonly byproductSharedSources: Set<RecipeId>;
 
   // Worklists.
@@ -255,6 +257,27 @@ function createReplicateState(args: {
           byproductSharedSources.add(e.source);
         }
       }
+    }
+  }
+  // A producer whose running consumers draw two or more of its output items is
+  // shared the same way, SCC or not. The per-consumer mint sizes one replica
+  // per reach from that item's demand alone, so the copies together would run
+  // it above its LP rate, each shipping one co-product while the other
+  // dangles.
+  const isRunning = (rid: RecipeId): boolean =>
+    (args.rates.get(rid)?.compare(0) ?? 0) > 0;
+  for (const [rid, edges] of args.g.outgoing) {
+    if (!isRunning(rid)) {
+      continue;
+    }
+    const drawnItems = new Set<ItemId>();
+    for (const e of edges) {
+      if (isRunning(e.target)) {
+        drawnItems.add(e.item);
+      }
+    }
+    if (drawnItems.size >= 2) {
+      byproductSharedSources.add(rid);
     }
   }
 
@@ -993,8 +1016,9 @@ function ensureSccReplicas(state: ReplicateState, sid: SccId): void {
 //   - AP-shared:  emit one shared replica on first reach and push one upstream
 //                 frame.
 //   - Byproduct-shared: supplies a multi-member SCC member across the boundary
-//                 via a non-primary output. Emit one shared replica at full LP
-//                 rate and push one upstream frame, like the AP-shared branch.
+//                 via a non-primary output, or has two or more output items
+//                 drawn in-plan. Emit one shared replica at full LP rate and
+//                 push one upstream frame, like the AP-shared branch.
 //   - Non-shared: emit a per-consumer replica scaled by this consumer's share,
 //                 then push an upstream frame inheriting the consumer's group.
 //
@@ -1113,8 +1137,9 @@ function processProducer(
   }
 
   // Byproduct-supplier producer: feeds an SCC member across the boundary for a
-  // byproduct output, so its run rate is set by primary-output demand, not the
-  // byproduct demand. Emit one shared replica at full LP rate (no
+  // byproduct output, or ships two or more output items in-plan, so its run
+  // rate is set by the LP, not by any one item's demand. Emit one shared
+  // replica at full LP rate (no
   // outgoingEdgeFilter, so assembleLogicalGraph fans it to every consumer,
   // primary and byproduct alike) and walk its inputs once, like the AP-shared
   // branch. Every reach routes here, so the primary path and the boundary path
@@ -1173,19 +1198,6 @@ function processProducer(
       `replicate: self-consuming recipe ${producerId} reached the per-consumer branch; singleton self-loop recipes are unsupported`,
     );
   }
-  // KNOWN LIMIT (latent): the mint below runs once per (consumer, item) reach.
-  // A multi-output producer whose outputs feed DIFFERENT consumers through
-  // DIFFERENT items is therefore minted once per reach, each replica carrying
-  // the full per-item demand, so its replica rate sum exceeds the LP rate and
-  // each replica ships one co-product while the sibling output dangles. The
-  // bisim quotient cannot merge the copies because their out-tags differ.
-  // Co-product sharing exists only for SCC boundaries (byproductSharedSources)
-  // and articulation points (apShared), so today the only protection against
-  // this branch double-minting is pack topology: the shipped pack has no
-  // multi-output producer with 2+ edge-consumed outputs outside those shared
-  // sets. pack-shape.test.ts fails if a pack update ever introduces one; the
-  // real fix is generalizing byproductSharedSources to non-SCC co-product
-  // fan-outs, not scaling the mint below.
   const inItem = consumerRecipe.in.find((x) => x.item === producerItem);
   const outItem = producerRecipe.out.find((x) => x.item === producerItem);
   if (!inItem || !outItem) return;
@@ -1360,9 +1372,12 @@ function walkFromTargets(state: ReplicateState): void {
   // reaches it as a producer; without that reuse the feeder double-mints.
   // The seed applies whatever the node's SCC looks like: an augmented node in a
   // cycle is still reached through the targetSeeded guard, never through
-  // sccApportionment (the pipeline layer asserts that outcome). Seeds are also
-  // disjoint from byproductSharedSources, so unlike the target loop no dedup
-  // against the byproduct-shared cache is needed.
+  // sccApportionment (the pipeline layer asserts that outcome). A seed can
+  // also be in byproductSharedSources (an absorber whose running consumers
+  // draw two of its outputs), but unlike the target loop it needs no dedup
+  // against the byproduct-shared cache: the seed is already a shared replica
+  // at full LP rate, and the targetSeeded guard in processProducer runs before
+  // the byproduct-shared branch, so every later reach reuses it.
   for (const recipeId of state.augmented) {
     if (!state.g.nodes.has(recipeId)) continue;
     // Disjoint from the target-producer seeds by construction (augmentation

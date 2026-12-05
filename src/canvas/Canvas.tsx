@@ -835,6 +835,25 @@ function CanvasInner({
                 onFit={fitContent}
               />
             </Controls>
+            {/* Inside the flow root, not beside it: React Flow pins the root
+                at z-index 0, a stacking context, so a sibling caption would
+                outrank every card. In here it is ordered against the renderer
+                (see .canvas-annot in canvas.css). Decorative, so hidden from
+                assistive tech like the frame and corner brackets. */}
+            <div className="canvas-annot top-left" aria-hidden="true">
+              BLUEPRINT VIEW · LEFT ALIGN GUIDES
+            </div>
+            {/* Rendered recipe units only: the node array also carries group
+                containers and product chips, and clustering may aggregate
+                replicas into class units - hence UNITS, not REPLICAS. */}
+            <div
+              className="canvas-annot top-right"
+              aria-hidden="true"
+            >{`UNITS:${unitCount}`}</div>
+            <div
+              className="canvas-annot bottom-right"
+              aria-hidden="true"
+            >{`STATUS · ${status}`}</div>
           </ReactFlow>
         </SegmentHoverContext.Provider>
       </ExportModeProvider>
@@ -843,14 +862,6 @@ function CanvasInner({
       <div className="cb tr" aria-hidden="true" />
       <div className="cb bl" aria-hidden="true" />
       <div className="cb br" aria-hidden="true" />
-      <div className="canvas-annot top-left">
-        BLUEPRINT VIEW · LEFT ALIGN GUIDES
-      </div>
-      {/* Rendered recipe units only: the node array also carries group
-          containers and product chips, and clustering may aggregate replicas
-          into class units - hence UNITS, not REPLICAS. */}
-      <div className="canvas-annot top-right">{`UNITS:${unitCount}`}</div>
-      <div className="canvas-annot bottom-right">{`STATUS · ${status}`}</div>
     </div>
   );
 }

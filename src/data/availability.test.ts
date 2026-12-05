@@ -30,6 +30,12 @@ import {
   type AvailabilitySettings,
 } from "./availability";
 import { pack as shippedPack } from "./load";
+import {
+  EVENT_COHORT,
+  EVENT_LUNG,
+  EVENT_POLY,
+  withEventCohort,
+} from "./event-cohort.testkit";
 import { solvePlanWithIntermediates } from "../solver";
 import type { ItemTarget } from "./targets";
 import {
@@ -300,22 +306,22 @@ describe("unavailableCauses", () => {
 // a bump that changes them is a fact about the game, to be re-measured and
 // re-stated here rather than loosened into an inequality.
 describe("unavailableCauses - area over the shipped pack", () => {
-  const TOTAL_RECIPES = 256;
+  const TOTAL_RECIPES = 290;
 
-  // The pack's own cohort is forced on (its event has ended, so it defaults
-  // off): the area is then the only predicate that can cut a recipe.
+  // The shipped pack carries no event content, so with no hand toggle the area
+  // is the only predicate that can cut a recipe.
   function survivingIds(area?: string): string[] {
     const causes = unavailableCauses(shippedPack, {
-      eventOverrides: { [packCohortOf(shippedPack)]: true },
+      eventOverrides: {},
       ...(area !== undefined ? { area } : {}),
     });
     return shippedPack.recipes.map((r) => r.id).filter((id) => !causes.has(id));
   }
 
-  it("keeps 180 of 256 recipes in the tundra and 242 in jinlong", () => {
+  it("keeps 121 of 290 recipes in the tundra and 276 in jinlong", () => {
     expect(shippedPack.recipes).toHaveLength(TOTAL_RECIPES);
-    expect(survivingIds("tundra")).toHaveLength(180);
-    expect(survivingIds("jinlong")).toHaveLength(242);
+    expect(survivingIds("tundra")).toHaveLength(121);
+    expect(survivingIds("jinlong")).toHaveLength(276);
     // No area filter at all (the core's unrestricted input, which the app
     // never passes) is not the union of the two.
     expect(survivingIds()).toHaveLength(TOTAL_RECIPES);
@@ -323,7 +329,7 @@ describe("unavailableCauses - area over the shipped pack", () => {
 
   it("lets no settlement's coupon exchanges survive the other settlement", () => {
     // The acceptance line, asserted as both prefixes rather than inferred from
-    // the counts: a count can hold while the wrong 14 recipes are the ones cut.
+    // the counts: a count can hold while the wrong recipes are the ones cut.
     expect(
       survivingIds("tundra").filter((id) => id.startsWith("jinlong_coupon-")),
     ).toEqual([]);
@@ -337,7 +343,7 @@ describe("unavailableCauses - area over the shipped pack", () => {
     ).toHaveLength(14);
     expect(
       survivingIds("jinlong").filter((id) => id.startsWith("jinlong_coupon-")),
-    ).toHaveLength(14);
+    ).toHaveLength(12);
   });
 
   it("excludes a jinlong-tagged recipe sitting on an untagged machine", () => {
@@ -352,6 +358,29 @@ describe("unavailableCauses - area over the shipped pack", () => {
     // Only the machine carrier can cut it.
     expect(survivingIds("tundra")).not.toContain("liquid_plant_grass_1");
     expect(survivingIds("jinlong")).toContain("liquid_plant_grass_1");
+  });
+
+  // A transfer exports from the domain whose key it spends, so only the other
+  // settlement may run it. The extractor's location stamp is the whole rule;
+  // the pack ships only the tundra direction.
+  it("cuts every transfer_tundra_* recipe in the tundra and keeps it in jinlong", () => {
+    const transfers = shippedPack.recipes.filter((r) =>
+      r.producers.includes("__domain_transfer"),
+    );
+    expect(transfers.length).toBeGreaterThan(0);
+    const tundra = unavailableCauses(shippedPack, {
+      eventOverrides: {},
+      area: "tundra",
+    });
+    const jinlong = unavailableCauses(shippedPack, {
+      eventOverrides: {},
+      area: "jinlong",
+    });
+    for (const r of transfers) {
+      expect(r.id.startsWith("transfer_tundra_"), r.id).toBe(true);
+      expect(tundra.get(r.id)).toEqual({ kind: "area", area: "tundra" });
+      expect(jinlong.has(r.id)).toBe(false);
+    }
   });
 });
 
@@ -572,24 +601,40 @@ describe("unavailableEventItems", () => {
   });
 
   it("leaves an area-blocked shipped item importable", () => {
-    // The tundra with the pack's own cohort forced off, so both passes have
-    // something to say over the pack we actually ship.
+    // The tundra with the synthetic v1.5 cohort forced off over the shipped
+    // pack, so both passes have something to say.
+    const pack = withEventCohort(shippedPack);
     const settings: AvailabilitySettings = {
-      eventOverrides: { [packCohortOf(shippedPack)]: false },
+      eventOverrides: { [EVENT_COHORT]: false },
       area: "tundra",
     };
     // copper_nugget is jinlong-tagged, so the tundra has no producer for it -
     // which is a reason to stop offering it as a target, not as an import.
-    expect(
-      unavailableItems(shippedPack, settings).get("copper_nugget"),
-    ).toEqual({ kind: "area", area: "tundra" });
-    const inputs = unavailableEventItems(shippedPack, settings);
+    expect(unavailableItems(pack, settings).get("copper_nugget")).toEqual({
+      kind: "area",
+      area: "tundra",
+    });
+    const inputs = unavailableEventItems(pack, settings);
     expect(inputs.has("copper_nugget")).toBe(false);
     // Nothing but a cohort can dim an input tile, whatever else is switched off.
-    expect(inputs.size).toBeGreaterThan(0);
+    expect(inputs.has(EVENT_LUNG)).toBe(true);
+    expect(inputs.has(EVENT_POLY)).toBe(true);
     expect(new Set([...inputs.values()].map((c) => c.kind))).toEqual(
       new Set(["event"]),
     );
+  });
+
+  it("dims nothing on the shipped pack, which carries no cohort", () => {
+    // Even a stored override for the cohort that left the pack finds no item.
+    expect(eventCohortsOf(shippedPack)).toEqual([]);
+    for (const value of [true, false]) {
+      expect(
+        unavailableEventItems(shippedPack, {
+          eventOverrides: { [EVENT_COHORT]: value },
+          area: "tundra",
+        }).size,
+      ).toBe(0);
+    }
   });
 });
 
