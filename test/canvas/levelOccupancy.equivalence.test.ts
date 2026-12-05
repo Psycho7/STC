@@ -33,9 +33,8 @@
 // when a free-supply target's export stopped drawing from a card of its own
 // and joined its item's input card. That change removes the node
 // u:in:gas_inert:target, so e:20's source id becomes u:in:gas_inert; the edge
-// ids e:0..e:25 are unchanged. gas-web carries no F, D, J, K, A, H or B entries
-// because its rewritten fixture already holds their moves; its G, P and N
-// entries, and any R entry, are measured against the rewritten fixture.
+// ids e:0..e:25 are unchanged. gas-web's fixture was rewritten again at the 1.7
+// refresh (second exception below), so it carries no table entries.
 //
 // Second exception: the game 1.7 data refresh rerouted seven plans (copper_enr
 // now comes from the formation arrays through the magic balancer, and

@@ -35,8 +35,8 @@ export type LpInput = {
 };
 
 // One solve pass's outcome. `accepted`: the pass met its own check (primary:
-// feasible and bounded; boundary: cost and balance hold; lex: those plus the
-// boundary optimum). `acceptedFinal`: the result came from this pass; exactly
+// feasible and bounded; boundary: cost and balance hold and no primal is below
+// the negative-primal floor; lex: those plus the boundary optimum). `acceptedFinal`: the result came from this pass; exactly
 // one pass of a feasible solve has it, none of an infeasible one.
 export type LpPassReport = {
   pass: "primary" | "boundary" | "lex";
