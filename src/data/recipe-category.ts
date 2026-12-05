@@ -2,8 +2,8 @@ import type { Recipe } from "@aef/schema";
 
 // These recipes import items from elsewhere in the save rather than producing
 // them on site, so they're supply metadata rather than real production steps.
-// Right now that's the 59 __domain_transfer recipes, one per cross-domain
-// transferable item.
+// Right now that's the __domain_transfer recipes, one per transferable item
+// and shipped transfer direction, each spending that direction's domain key.
 export function isInputSupplyRecipe(recipe: Recipe): boolean {
   return recipe.category === "__domain_transfer";
 }
@@ -60,9 +60,10 @@ export function isPlanterRecipe(recipe: Recipe): boolean {
 
 // A sink recipe consumes items and produces nothing back. A target rate is
 // undefined for such a recipe, so it can never be a target. The empty output
-// list covers both the cost === -1 liquid_cleaner_1 waste sinks and the pure
-// consumers that carry no sentinel (sewage-treat, power_originium_ore,
-// power_proc_battery_1..5).
+// list covers both the cost === -1 liquid_cleaner_1 waste sinks
+// (liquid_cleaner_1-gas_copper_bright_turbid among them) and the pure consumers
+// that carry no sentinel (sewage-treat, power_originium_ore,
+// power_proc_battery_1..6).
 export function isSinkRecipe(recipe: Recipe): boolean {
   return recipe.out.length === 0;
 }

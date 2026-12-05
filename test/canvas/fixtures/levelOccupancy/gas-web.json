@@ -2,550 +2,470 @@
   "nodes": [
     {
       "id": "u:class:q:0",
-      "x": 1242,
-      "y": 569
+      "x": 2398.5,
+      "y": 349
     },
     {
       "id": "u:class:q:1",
-      "x": 1242,
-      "y": 722
+      "x": 3004.5,
+      "y": 477
     },
     {
-      "id": "u:class:q:16",
-      "x": 1242,
-      "y": 397
+      "id": "u:class:q:14",
+      "x": 2398.5,
+      "y": 177
     },
     {
       "id": "u:class:q:2",
-      "x": 2470,
-      "y": 230
+      "x": 1234.5,
+      "y": 73
     },
     {
       "id": "u:class:q:3",
-      "x": 3060,
-      "y": 390
+      "x": 1234.5,
+      "y": 193
     },
     {
       "id": "u:class:q:4",
-      "x": 2470,
-      "y": 390
+      "x": 3004.5,
+      "y": 236
     },
     {
       "id": "u:class:q:5",
-      "x": 1880,
-      "y": 215
+      "x": 3594.5,
+      "y": 550
     },
     {
       "id": "u:class:q:6",
-      "x": 1880,
-      "y": 376
+      "x": 1824.5,
+      "y": 161
     },
     {
       "id": "u:class:q:7",
-      "x": 1242,
-      "y": 113
-    },
-    {
-      "id": "u:class:q:8",
-      "x": 1242,
-      "y": 255
+      "x": 2398.5,
+      "y": 491
     },
     {
       "id": "u:class:q:9",
       "x": 621,
-      "y": 73
+      "y": 162
     },
     {
       "id": "u:in:copper_ore",
       "x": 12,
-      "y": 12
+      "y": 263
     },
     {
       "id": "u:in:gas_inert",
       "x": 12,
-      "y": 508
+      "y": 680
     },
     {
       "id": "u:in:gas_xiranite",
       "x": 12,
-      "y": 833
+      "y": 579
     },
     {
       "id": "u:cat:gas_xiranite",
       "x": 12,
-      "y": 609
+      "y": 478
     },
     {
       "id": "u:in:liquid_water",
       "x": 12,
-      "y": 113
+      "y": 162
     },
     {
       "id": "u:out:gas_copper_enr2",
-      "x": 3641.5,
-      "y": 419
+      "x": 4176,
+      "y": 265
     },
     {
       "id": "u:out:gas_inert",
-      "x": 3641.5,
-      "y": 520
+      "x": 4176,
+      "y": 680
     },
     {
       "id": "u:out:gas_xiranite_enr",
-      "x": 3641.5,
-      "y": 318
+      "x": 4176,
+      "y": 579
     },
     {
       "id": "u:surplus:liquid_sewage",
-      "x": 3641.5,
-      "y": 52
+      "x": 4176,
+      "y": 12
     }
   ],
   "edges": [
     {
-      "id": "e:0:u:cat:gas_xiranite->u:class:q:0:gas_xiranite",
+      "id": "e:0:u:cat:gas_xiranite->u:class:q:14:gas_xiranite",
       "type": "item",
       "pts": [
-        [164, 644.5],
-        [334.5, 644.5],
-        [342.5, 652.5],
-        [342.5, 668],
-        [350.5, 676],
-        [1239, 676]
+        [164, 513.5],
+        [302.5, 513.5],
+        [310.5, 505.5],
+        [310.5, 326.5],
+        [318.5, 318.5],
+        [2239.5, 318.5],
+        [2247.5, 310.5],
+        [2247.5, 292],
+        [2255.5, 284],
+        [2395.5, 284]
       ],
       "anchors": {
-        "labelAnchor": [1175.25, 676],
-        "trunkAnchor": [231.5, 644.5]
+        "labelAnchor": [2331.75, 284],
+        "trunkAnchor": [231.5, 513.5]
       },
-      "bendX": 342.5,
-      "fanoutJunctionX": 334.5,
-      "fanoutJunctionY": 644.5
+      "bendX": 310.5,
+      "jogDescentX": 2247.5,
+      "legY": 318.5,
+      "fanoutJunctionX": 302.5,
+      "fanoutJunctionY": 513.5
     },
     {
-      "id": "e:1:u:cat:gas_xiranite->u:class:q:1:gas_xiranite",
+      "id": "e:1:u:cat:gas_xiranite->u:class:q:7:gas_xiranite",
       "type": "item",
       "pts": [
-        [164, 644.5],
-        [334.5, 644.5],
-        [342.5, 652.5],
-        [342.5, 821],
-        [350.5, 829],
-        [1239, 829]
+        [164, 513.5],
+        [302.5, 513.5],
+        [310.5, 521.5],
+        [310.5, 590],
+        [318.5, 598],
+        [2395.5, 598]
       ],
       "anchors": {
-        "labelAnchor": [1175.25, 829]
+        "labelAnchor": [2331.75, 598]
       },
-      "bendX": 342.5
+      "bendX": 310.5
     },
     {
-      "id": "e:2:u:cat:gas_xiranite->u:class:q:16:gas_xiranite",
+      "id": "e:2:u:class:q:0->u:class:q:1:copper_jar",
       "type": "item",
       "pts": [
-        [164, 644.5],
-        [334.5, 644.5],
-        [342.5, 636.5],
-        [342.5, 532],
-        [350.5, 524],
-        [1091.5, 524],
-        [1107.5, 504],
-        [1239, 504]
+        [2643.5, 423],
+        [2861.5, 423],
+        [2869.5, 431],
+        [2869.5, 543],
+        [2877.5, 551],
+        [3001.5, 551]
       ],
       "anchors": {
-        "labelAnchor": [1171.5, 504]
+        "labelAnchor": [2752.5, 423]
       },
-      "bendX": 342.5,
-      "jogDescentX": 1099.5,
-      "legY": 524
+      "bendX": 2783.5,
+      "entryX": 2869.5
     },
     {
-      "id": "e:3:u:class:q:0->u:class:q:5:xiranite_powder",
+      "id": "e:3:u:class:q:1->u:class:q:5:filter_core",
       "type": "item",
       "pts": [
-        [1487, 643],
-        [1737, 643],
-        [1745, 635],
-        [1745, 319],
-        [1753, 311],
-        [1877, 311]
+        [3249.5, 551],
+        [3451.5, 551],
+        [3459.5, 559],
+        [3459.5, 634],
+        [3467.5, 642],
+        [3591.5, 642]
       ],
       "anchors": {
-        "labelAnchor": [1612, 643]
+        "labelAnchor": [3350.5, 551]
       },
-      "bendX": 1653,
-      "entryX": 1745
+      "bendX": 3395.5,
+      "entryX": 3459.5
     },
     {
-      "id": "e:4:u:class:q:1->u:class:q:6:xiranite_powder",
+      "id": "e:4:u:class:q:14->u:class:q:4:gas_copper_enr",
       "type": "item",
       "pts": [
-        [1487, 796],
-        [1721, 796],
-        [1729, 788],
-        [1729, 480],
-        [1737, 472],
-        [1877, 472]
+        [2643.5, 251],
+        [2861.5, 251],
+        [2869.5, 259],
+        [2869.5, 320],
+        [2877.5, 328],
+        [3001.5, 328]
       ],
       "anchors": {
-        "labelAnchor": [1604, 796]
+        "labelAnchor": [2752.5, 251]
       },
-      "bendX": 1669,
-      "entryX": 1729
+      "bendX": 2801.5,
+      "entryX": 2869.5
     },
     {
-      "id": "e:5:u:class:q:16->u:class:q:2:gas_copper",
+      "id": "e:5:u:class:q:2->u:class:q:6:copper_hui",
       "type": "item",
       "pts": [
-        [1487, 471],
-        [1677, 471],
-        [1685, 463],
-        [1685, 352],
-        [1693, 344],
-        [2467, 344]
+        [1479.5, 147],
+        [1665.5, 147],
+        [1673.5, 155],
+        [1673.5, 227],
+        [1681.5, 235],
+        [1821.5, 235]
       ],
       "anchors": {
-        "labelAnchor": [2080, 344]
+        "labelAnchor": [1572.5, 147]
       },
-      "bendX": 1685
+      "bendX": 1620.1666666666667,
+      "entryX": 1673.5
     },
     {
-      "id": "e:6:u:class:q:2->u:class:q:3:gas_copper_enr",
+      "id": "e:6:u:class:q:3->u:class:q:6:copper_ming",
       "type": "item",
       "pts": [
-        [2715, 322],
-        [2917, 322],
-        [2925, 330],
-        [2925, 474],
-        [2933, 482],
-        [3057, 482]
+        [1479.5, 267],
+        [1681.5, 267],
+        [1697.5, 257],
+        [1821.5, 257]
       ],
       "anchors": {
-        "labelAnchor": [2816, 322]
+        "labelAnchor": [1580.5, 267]
       },
-      "bendX": 2861,
-      "entryX": 2925
+      "bendX": 1638.8333333333333,
+      "entryX": 1689.5
     },
     {
-      "id": "e:7:u:class:q:3->u:out:gas_copper_enr2:gas_copper_enr2",
+      "id": "e:7:u:class:q:4->u:out:gas_copper_enr2:gas_copper_enr2",
       "type": "item",
       "pts": [
-        [3305, 482],
-        [3491, 482],
-        [3499, 474],
-        [3499, 462.5],
-        [3507, 454.5],
-        [3637.5, 454.5]
+        [3249.5, 328],
+        [3407.5, 328],
+        [3431.5, 300.5],
+        [4172, 300.5]
       ],
       "anchors": {
-        "labelAnchor": [3398, 482]
+        "labelAnchor": [3801.75, 300.5]
       },
-      "bendX": 3455,
-      "entryX": 3499
+      "bendX": 3419.5
     },
     {
-      "id": "e:8:u:class:q:4->u:out:gas_xiranite_enr:gas_xiranite_enr",
+      "id": "e:8:u:class:q:5->u:out:gas_xiranite_enr:gas_xiranite_enr",
       "type": "item",
       "pts": [
-        [2715, 482],
-        [2873, 482],
-        [2885, 470],
-        [2885, 365.5],
-        [2897, 353.5],
-        [3637.5, 353.5]
+        [3839.5, 642],
+        [4025.5, 642],
+        [4033.5, 634],
+        [4033.5, 622.5],
+        [4041.5, 614.5],
+        [4172, 614.5]
       ],
       "anchors": {
-        "labelAnchor": [3267.25, 353.5]
+        "labelAnchor": [3932.5, 642]
       },
-      "bendX": 2885
+      "bendX": 3989.5,
+      "entryX": 4033.5
     },
     {
-      "id": "e:9:u:class:q:5->u:class:q:2:filter_core",
+      "id": "e:9:u:class:q:6->u:class:q:14:copper_enr",
       "type": "item",
       "pts": [
-        [2125, 289],
-        [2327, 289],
-        [2335, 297],
-        [2335, 314],
-        [2343, 322],
-        [2467, 322]
+        [2069.5, 235],
+        [2255.5, 235],
+        [2271.5, 251],
+        [2395.5, 251]
       ],
       "anchors": {
-        "labelAnchor": [2226, 289]
+        "labelAnchor": [2162.5, 235]
       },
-      "bendX": 2295,
-      "entryX": 2335
+      "bendX": 2219.5,
+      "entryX": 2263.5
     },
     {
-      "id": "e:10:u:class:q:6->u:class:q:4:filter_core",
+      "id": "e:10:u:class:q:7->u:class:q:1:xiranite_powder",
       "type": "item",
       "pts": [
-        [2125, 450],
-        [2327, 450],
-        [2335, 458],
-        [2335, 474],
-        [2343, 482],
-        [2467, 482]
+        [2643.5, 565],
+        [2845.5, 565],
+        [2861.5, 573],
+        [3001.5, 573]
       ],
       "anchors": {
-        "labelAnchor": [2226, 450]
+        "labelAnchor": [2744.5, 565]
       },
-      "bendX": 2271,
-      "entryX": 2335
+      "bendX": 2819.5,
+      "entryX": 2853.5
     },
     {
-      "id": "e:11:u:class:q:7->u:class:q:5:copper_jar",
+      "id": "e:11:u:class:q:9->u:class:q:0:copper_nugget",
       "type": "item",
       "pts": [
-        [1487, 187],
-        [1721, 187],
-        [1729, 195],
-        [1729, 281],
-        [1737, 289],
-        [1877, 289]
+        [866, 236],
+        [1035.5, 236],
+        [1043.5, 244],
+        [1043.5, 415],
+        [1051.5, 423],
+        [2395.5, 423]
       ],
       "anchors": {
-        "labelAnchor": [1604, 187]
+        "labelAnchor": [2328, 423]
       },
-      "bendX": 1621,
-      "entryX": 1729
+      "bendX": 1043.5
     },
     {
-      "id": "e:12:u:class:q:8->u:class:q:6:copper_jar",
-      "type": "item",
-      "pts": [
-        [1487, 329],
-        [1705, 329],
-        [1713, 337],
-        [1713, 442],
-        [1721, 450],
-        [1877, 450]
-      ],
-      "anchors": {
-        "labelAnchor": [1596, 329]
-      },
-      "bendX": 1637,
-      "entryX": 1713
-    },
-    {
-      "id": "e:13:u:class:q:9->u:class:q:16:copper_nugget",
+      "id": "e:12:u:class:q:9->u:class:q:2:copper_nugget",
       "type": "bus",
       "pts": [
-        [866, 147],
-        [1003.5, 147],
-        [1011.5, 155],
-        [1011.5, 463],
-        [1019.5, 471],
-        [1239, 471]
+        [866, 236],
+        [1035.5, 236],
+        [1043.5, 228],
+        [1043.5, 155],
+        [1051.5, 147],
+        [1231.5, 147]
       ],
       "anchors": {
-        "junction": [1003.5, 147],
-        "trunkAnchor": [937.25, 147],
-        "branchAnchor": [1167.75, 471]
+        "junction": [1035.5, 236],
+        "trunkAnchor": [937.25, 236],
+        "branchAnchor": [1164, 147]
       }
     },
     {
-      "id": "e:14:u:class:q:9->u:class:q:7:copper_nugget",
+      "id": "e:13:u:class:q:9->u:class:q:3:copper_nugget",
       "type": "bus",
       "pts": [
-        [866, 147],
-        [1003.5, 147],
-        [1011.5, 155],
-        [1011.5, 179],
-        [1019.5, 187],
-        [1239, 187]
+        [866, 236],
+        [1035.5, 236],
+        [1043.5, 244],
+        [1043.5, 259],
+        [1051.5, 267],
+        [1231.5, 267]
       ],
       "anchors": {
-        "junction": [1003.5, 147],
-        "trunkAnchor": [937.25, 147],
-        "branchAnchor": [1171.5, 187]
+        "junction": [1035.5, 236],
+        "trunkAnchor": [937.25, 236],
+        "branchAnchor": [1164, 267]
       }
     },
     {
-      "id": "e:15:u:class:q:9->u:class:q:8:copper_nugget",
-      "type": "bus",
-      "pts": [
-        [866, 147],
-        [1003.5, 147],
-        [1011.5, 155],
-        [1011.5, 321],
-        [1019.5, 329],
-        [1239, 329]
-      ],
-      "anchors": {
-        "junction": [1003.5, 147],
-        "trunkAnchor": [937.25, 147],
-        "branchAnchor": [1171.5, 329]
-      }
-    },
-    {
-      "id": "e:16:u:class:q:9->u:surplus:liquid_sewage:liquid_sewage",
+      "id": "e:14:u:class:q:9->u:surplus:liquid_sewage:liquid_sewage",
       "type": "item",
       "pts": [
-        [866, 169],
-        [1053.5, 169],
-        [1071.5, 151],
-        [1071.5, 105.5],
-        [1089.5, 87.5],
-        [3637.5, 87.5]
+        [866, 258],
+        [995.5, 258],
+        [1011.5, 242],
+        [1011.5, 63.5],
+        [1027.5, 47.5],
+        [4172, 47.5]
       ],
       "anchors": {
-        "labelAnchor": [2363.5, 87.5]
+        "labelAnchor": [2599.75, 47.5]
       },
-      "bendX": 1071.5
+      "bendX": 1011.5
     },
     {
-      "id": "e:17:u:in:copper_ore->u:class:q:9:copper_ore",
+      "id": "e:15:u:in:copper_ore->u:class:q:9:copper_ore",
       "type": "item",
       "pts": [
-        [164, 47.5],
-        [470.5, 47.5],
-        [478.5, 55.5],
-        [478.5, 139],
-        [486.5, 147],
-        [618, 147]
+        [164, 298.5],
+        [470.5, 298.5],
+        [478.5, 290.5],
+        [478.5, 266],
+        [486.5, 258],
+        [618, 258]
       ],
       "anchors": {
-        "labelAnchor": [317.25, 47.5]
+        "labelAnchor": [317.25, 298.5]
       },
       "bendX": 414.5,
       "entryX": 478.5
     },
     {
-      "id": "e:18:u:in:gas_inert->u:class:q:7:gas_inert",
+      "id": "e:16:u:in:gas_inert->u:class:q:0:gas_inert",
       "type": "item",
       "pts": [
-        [164, 543.5],
-        [302.5, 543.5],
-        [310.5, 535.5],
-        [310.5, 217],
-        [318.5, 209],
-        [1239, 209]
+        [164, 715.5],
+        [366.5, 715.5],
+        [374.5, 707.5],
+        [374.5, 453],
+        [382.5, 445],
+        [2395.5, 445]
       ],
       "anchors": {
-        "labelAnchor": [1171.5, 209],
-        "trunkAnchor": [231.5, 543.5]
-      },
-      "bendX": 310.5,
-      "fanoutJunctionX": 302.5,
-      "fanoutJunctionY": 543.5
-    },
-    {
-      "id": "e:19:u:in:gas_inert->u:class:q:8:gas_inert",
-      "type": "item",
-      "pts": [
-        [164, 543.5],
-        [302.5, 543.5],
-        [310.5, 535.5],
-        [310.5, 359],
-        [318.5, 351],
-        [1239, 351]
-      ],
-      "anchors": {
-        "labelAnchor": [1171.5, 351]
-      },
-      "bendX": 310.5
-    },
-    {
-      "id": "e:20:u:in:gas_inert->u:out:gas_inert:gas_inert",
-      "type": "item",
-      "pts": [
-        [164, 543.5],
-        [302.5, 543.5],
-        [318.5, 555.5],
-        [3637.5, 555.5]
-      ],
-      "anchors": {
-        "labelAnchor": [3570, 555.5]
-      },
-      "bendX": 310.5
-    },
-    {
-      "id": "e:21:u:in:gas_xiranite->u:class:q:0:gas_xiranite",
-      "type": "item",
-      "pts": [
-        [164, 868.5],
-        [366.5, 868.5],
-        [374.5, 860.5],
-        [374.5, 651],
-        [382.5, 643],
-        [1239, 643]
-      ],
-      "anchors": {
-        "labelAnchor": [1171.5, 643],
-        "trunkAnchor": [235.25, 868.5]
+        "labelAnchor": [2328, 445],
+        "trunkAnchor": [231.5, 715.5]
       },
       "bendX": 374.5,
       "fanoutJunctionX": 366.5,
-      "fanoutJunctionY": 868.5
+      "fanoutJunctionY": 715.5
     },
     {
-      "id": "e:22:u:in:gas_xiranite->u:class:q:1:gas_xiranite",
+      "id": "e:17:u:in:gas_inert->u:out:gas_inert:gas_inert",
       "type": "item",
       "pts": [
-        [164, 868.5],
-        [366.5, 868.5],
-        [374.5, 860.5],
-        [374.5, 804],
-        [382.5, 796],
-        [1239, 796]
+        [164, 715.5],
+        [4172, 715.5]
       ],
       "anchors": {
-        "labelAnchor": [1171.5, 796]
+        "labelAnchor": [4104.5, 715.5]
       },
       "bendX": 374.5
     },
     {
-      "id": "e:23:u:in:gas_xiranite->u:class:q:3:gas_xiranite",
+      "id": "e:18:u:in:gas_xiranite->u:class:q:4:gas_xiranite",
       "type": "item",
       "pts": [
-        [164, 868.5],
-        [366.5, 868.5],
-        [374.5, 860.5],
-        [374.5, 712],
-        [382.5, 704],
-        [2901, 704],
-        [2909, 696],
-        [2909, 512],
-        [2917, 504],
-        [3057, 504]
+        [164, 614.5],
+        [334.5, 614.5],
+        [342.5, 606.5],
+        [342.5, 481],
+        [350.5, 473],
+        [2829.5, 473],
+        [2837.5, 465],
+        [2837.5, 358],
+        [2845.5, 350],
+        [3001.5, 350]
       ],
       "anchors": {
-        "labelAnchor": [2989.5, 504]
+        "labelAnchor": [2934, 350],
+        "trunkAnchor": [235.25, 614.5]
       },
-      "bendX": 374.5,
-      "jogDescentX": 2909,
-      "legY": 704
+      "bendX": 342.5,
+      "jogDescentX": 2837.5,
+      "legY": 473,
+      "fanoutJunctionX": 334.5,
+      "fanoutJunctionY": 614.5
     },
     {
-      "id": "e:24:u:in:gas_xiranite->u:class:q:4:gas_xiranite",
+      "id": "e:19:u:in:gas_xiranite->u:class:q:5:gas_xiranite",
       "type": "item",
       "pts": [
-        [164, 868.5],
-        [366.5, 868.5],
-        [382.5, 857],
-        [2311, 857],
-        [2319, 849],
-        [2319, 512],
-        [2327, 504],
-        [2467, 504]
+        [164, 614.5],
+        [334.5, 614.5],
+        [342.5, 622.5],
+        [342.5, 656],
+        [350.5, 664],
+        [3591.5, 664]
       ],
       "anchors": {
-        "labelAnchor": [2399.5, 504]
+        "labelAnchor": [3524, 664]
       },
-      "bendX": 374.5,
-      "jogDescentX": 2319,
-      "legY": 857
+      "bendX": 342.5
     },
     {
-      "id": "e:25:u:in:liquid_water->u:class:q:9:liquid_water",
+      "id": "e:20:u:in:gas_xiranite->u:class:q:7:gas_xiranite",
       "type": "item",
       "pts": [
-        [164, 148.5],
-        [454.5, 148.5],
-        [470.5, 169],
-        [618, 169]
+        [164, 614.5],
+        [334.5, 614.5],
+        [342.5, 606.5],
+        [342.5, 573],
+        [350.5, 565],
+        [2395.5, 565]
       ],
       "anchors": {
-        "labelAnchor": [309.25, 148.5]
+        "labelAnchor": [2328, 565]
+      },
+      "bendX": 342.5
+    },
+    {
+      "id": "e:21:u:in:liquid_water->u:class:q:9:liquid_water",
+      "type": "item",
+      "pts": [
+        [164, 197.5],
+        [454.5, 197.5],
+        [462.5, 205.5],
+        [462.5, 228],
+        [470.5, 236],
+        [618, 236]
+      ],
+      "anchors": {
+        "labelAnchor": [309.25, 197.5]
       },
       "bendX": 430.5,
       "entryX": 462.5

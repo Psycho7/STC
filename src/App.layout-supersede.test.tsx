@@ -92,6 +92,14 @@ vi.mock("./data/plan", async (importOriginal) => {
 // the assertions read.
 vi.mock("./canvas/Canvas", () => ({ default: () => null }));
 
+// The re-solve is triggered by switching a cohort on, so the pack needs one:
+// the shipped pack plus the synthetic v1.5 chain.
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
+});
+
 import App from "./App";
 import { defaultPlan, encodePlan, validatePlan } from "./data/plan";
 import { pack } from "./data/load";
@@ -146,7 +154,7 @@ test("a navigation resuming after a newer re-solve's layout started does not sup
   await waitFor(() => expect(loadGate.parked).toHaveLength(1));
 
   // Another tab flips on a cohort the committed default plan does not need
-  // (v1.5 defaults off, its event having ended): the plan stays valid, so it
+  // (v1.5 is a past cohort and defaults off): the plan stays valid, so it
   // re-solves as a newer generation and its layout starts in the worker.
   elkWorker.hold = true;
   flipStoredOverrides('{"v1.5": true}');

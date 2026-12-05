@@ -15,6 +15,10 @@ import { drawnEdge } from "../../src/canvas/edgePath";
 import { drawnPortsOf, nodeIndexOf } from "../../src/canvas/nodeGeometry";
 import { pack } from "../../src/data/load";
 import { solveForRender } from "../../src/pipeline/solveForRender";
+import {
+  LEGACY_ROUTE_CUT,
+  withLegacyRoutesOnly,
+} from "../../src/solver/closed-form-fixtures";
 import type { ItemTarget } from "../../src/data/targets";
 import { SCENARIOS } from "../e2e/scenarios";
 import { countCrossings } from "../e2e/geometry";
@@ -32,8 +36,15 @@ describe("jog floor frame (multi6)", () => {
       itemId: t.itemId,
       ratePerSec: t.ratePerSec,
     }));
-    // layoutSolved lays out with the raw pack recipe map, as App.tsx does.
-    const laid = await layoutSolved(solveForRender({ targets, pack }));
+    // layoutSolved lays out with the raw pack recipe map, as App.tsx does. The
+    // pinned tie is a v1.6 multi6 layout: v1.7's formation and balancer rows
+    // reroute the copper chain, so the plan solves on the v1.6 cut.
+    const laid = await layoutSolved(
+      solveForRender({
+        targets,
+        pack: withLegacyRoutesOnly(pack, LEGACY_ROUTE_CUT.V1_6),
+      }),
+    );
     const byId = nodeIndexOf(laid.nodes);
     const drawnOf = (edge: Edge) => {
       const ends = drawnPortsOf(edge, byId);

@@ -19,6 +19,19 @@ export const TRANSPORT_KIND = {
 export const LOCALES = ["en", "ja", "ru", "zh"] as const;
 export type Locale = (typeof LOCALES)[number];
 
+// Open-set identifier for a recipe marker (see Recipe.flags). Canonical values
+// live in RECIPE_FLAG; the type stays string because the planner adds markers
+// of its own ("target-only") to the recipes it builds. The extractor rejects an
+// upstream flag outside RECIPE_FLAG, so the shipped pack carries only these.
+export type RecipeFlagId = string;
+
+export const RECIPE_FLAG = {
+  MINING: "mining",
+  WORLD_NODE: "world-node",
+  FORMATION: "formation",
+  HIDE_PRODUCER: "hideProducer",
+} as const;
+
 export interface RecipePack {
   schemaVersion: typeof SCHEMA_VERSION;
   source: SourceProvenance;
@@ -157,15 +170,17 @@ export interface Recipe {
   out: Stoich[];
   producers: string[];
   locations?: string[];
-  // Recipe markers the planner reads. Two values ship today: "mining", copied
-  // verbatim from upstream, marks the 8 miner and pump recipes; "world-node",
-  // derived here, marks the recipes whose every producer sits in the
-  // extractor's WORLD_NODE_MACHINES hand table, unioned with any upstream
-  // machine still carrying the cost === -1 skip sentinel (the purification
-  // nodes; upstream dropped that sentinel in 1.5.3, so the hand table is what
-  // names them). Both name recipes a plan never builds. Upstream may carry
-  // further values (hideProducer).
-  flags?: string[];
+  // Recipe markers the planner reads. "mining", copied verbatim from upstream,
+  // marks the 8 miner and pump recipes; "world-node", derived here, marks the
+  // recipes whose every producer sits in the extractor's WORLD_NODE_MACHINES
+  // hand table, unioned with any upstream machine still carrying the
+  // cost === -1 skip sentinel (the purification nodes; upstream dropped that
+  // sentinel in 1.5.3, so the hand table is what names them). Both name
+  // recipes a plan never builds. "formation", copied from upstream, marks a
+  // formation position's expected-value conversion, emitted already netted:
+  // p of one input for p of the other item per cycle, 0 < p <= 1.
+  // "hideProducer" passes through from upstream unread.
+  flags?: RecipeFlagId[];
   // Per-recipe power override in kW. Negative => the recipe generates power
   // (e.g. power-gen recipes). When absent, the machine's powerKw applies.
   usage?: number;

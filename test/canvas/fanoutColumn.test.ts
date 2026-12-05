@@ -610,7 +610,8 @@ describe("the gas_xiranite fan-out of equip_script_4_3", () => {
   // those edges took its own staggered bend column and the card sat behind a
   // bundle of parallel verticals. The catalyst split (2026-09-07) moved the
   // transmuters' xiranite feeds into cycled catalyst rows, which draw no edge,
-  // so the card feeds four members now, down from seven.
+  // and the game 1.7 copper route dropped the second filter_core chain, so the
+  // card feeds three members on three layers now, down from seven.
   it("leaves the input card on one column", async () => {
     const targets: ItemTarget[] = [
       {
@@ -625,7 +626,7 @@ describe("the gas_xiranite fan-out of equip_script_4_3", () => {
     const sourceId = "u:in:gas_xiranite";
     const members = edges.filter((e) => e.source === sourceId);
     // Premise: this really is the wide fan-out, over more than one layer.
-    expect(members.length).toBeGreaterThanOrEqual(4);
+    expect(members.length).toBeGreaterThanOrEqual(3);
 
     // A jogged member leaves the shared line by design: jogForwardLegs replaces
     // the column with a cleared one when the source horizontal is blocked.
@@ -643,9 +644,9 @@ describe("the gas_xiranite fan-out of equip_script_4_3", () => {
     const columns = onColumn.map(columnOf);
     for (const x of columns) expect(typeof x).toBe("number");
     expect(new Set(columns).size).toBe(1);
-    // Measured census on this plan after the catalyst split: 4 members, one
-    // column at x 254, none of them re-columned by a jog (one IS leg-jogged,
-    // which keeps the column).
+    // Measured census on this plan after the game 1.7 refresh: 3 members, one
+    // column, none of them re-columned by a jog (one IS leg-jogged, which keeps
+    // the column).
     expect(
       members.filter((e) => (e.data as EdgeData).fanoutColumn === true).length,
     ).toBe(members.length);

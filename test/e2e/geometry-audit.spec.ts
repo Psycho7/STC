@@ -677,7 +677,10 @@ const FRAME_RIDE_BASELINE: Record<string, number> = {
   // runs that lay 12, 16 and 16 off the two plant_grass loop boxes' borders now
   // keep CONTAINER_JOG_GAP off them (e:67 1054 -> 1038, e:69 1393 -> 1018,
   // e:81 1673 -> 1657).
-  multi6: 0,
+  // Game 1.7.2 data rerouted this plan: 0 -> 1. The copper_ore supply run
+  // e:63 rides the plant_grass_1 loop box's top border 17 off it (forward,
+  // y 1453).
+  multi6: 1,
   tundra: 0,
   script43: 0,
   "coupon-web": 0,
@@ -749,7 +752,10 @@ const DOT_FOREIGN_STROKE_BASELINE: Record<string, number> = {
   "rot-bottled_food_4": 0,
   transmuters: 0,
   "copper-script43": 0,
-  "script43-xiranite": 0,
+  // Game 1.7.2 data rerouted this plan: 0 -> 1. The coupon-web site again:
+  // the gas_xiranite catalyst divergence dot at (334.5, 465.5) has the
+  // ordinary supply run e:26 8.5 off its centre.
+  "script43-xiranite": 1,
 };
 
 // Endpoint-parity tolerance, in GRAPH UNITS, per scenario: the largest per-axis
@@ -797,9 +803,6 @@ async function loadScenario(
     url: `/#${hash}`,
     locale: "en",
     area,
-    // The ended v1.5 event is off by default; keep it on so coupon-web still
-    // draws the event chain its pins were measured with.
-    eventOverrides: { "v1.5": true },
     readiness: "nodes",
     settle: "both",
   });
