@@ -71,9 +71,10 @@ const TEXT = {
 // supply is a structural fork: it drops copper_powder's mass-balance row and
 // its producer chain, which makes the liquid_copper recipe the cheap route and
 // is what actually puts the item across the boundary. Any finite cap restores
-// the row, the solver switches to phase_trans_1-liquid_copper (which consumes
-// no copper_powder), and nothing in-graph consumes the item, so no input node
-// is emitted. Only a cap the solver can meet entirely by importing keeps one.
+// the row, and a cap below demand also switches the solver to
+// phase_trans_1-liquid_copper (which consumes no copper_powder). A capped
+// target still gets a boundary card fed from what the LP draws for it, so the
+// input node stays either way.
 // Test 6 takes the uncapped case, Test 4 the import-covered cap, Test 7 the
 // below-demand cap.
 //
@@ -300,10 +301,9 @@ test.describe("InputsPanel golden-path coverage", () => {
     // BELOW demand does not produce a partial import, it flips the route: with
     // copper_powder no longer free, the cheap liquid_copper recipe that eats it
     // stops being optimal and the solver switches to the phase-transfer recipe,
-    // which consumes none. Nothing in-graph consumes copper_powder then, and a
-    // boundary input node is only emitted for an item an in-graph machine
-    // consumes, so there is no node left to assert on. Only a cap the solver
-    // can satisfy entirely by importing keeps the boundary node.
+    // which consumes none. The boundary node then carries only the LP's draw
+    // for the target, which Test 7 covers; this test wants the import-covered
+    // cap.
     const urlAfterItem = page.url();
     await rateInput.fill("120");
     // fill() does not blur, and the panel commits only on blur or Enter.
@@ -451,9 +451,9 @@ test.describe("InputsPanel golden-path coverage", () => {
     // copper_powder the cheap route, and that in-graph consumption is what puts
     // the item across the boundary. Free supply also lets the target's export
     // draw from that same input card, so the item gets one merged input card;
-    // finite-supply items never share it. Any finite cap flips the route to the
-    // phase-transfer recipe, which consumes no copper_powder, and the input card
-    // disappears.
+    // finite-supply items never share it. Any cap below demand flips the route
+    // to the phase-transfer recipe, which consumes no copper_powder; Test 7
+    // covers what the canvas shows then.
     const urlBefore = page.url();
     await addInputRow(page, "copper_powder");
 
@@ -483,7 +483,7 @@ test.describe("InputsPanel golden-path coverage", () => {
     await expectNoConsoleErrors(log);
   });
 
-  test("Test 7: A below-demand cap drops the item's boundary input node", async ({
+  test("Test 7: A below-demand cap keeps the item's boundary input node", async ({
     page,
   }) => {
     const log = attachConsoleListener(page);
@@ -494,17 +494,11 @@ test.describe("InputsPanel golden-path coverage", () => {
     });
     await waitForInputsPanel(page);
 
-    // This pins current behaviour, it does not endorse it. Tests 4 and 6 pick
-    // cap values that keep their boundary nodes; this one takes the third case,
-    // which neither covers and which nothing else in the suite would notice
-    // changing.
-    //
-    // With copper_powder capped below its demand the solver abandons the
-    // liquid_copper recipe that consumes it for the phase-transfer route, which
-    // consumes none, so no in-graph machine consumes copper_powder and no
-    // boundary input node is emitted for it. The LP still reports a nonzero
-    // draw for the item that never reaches the canvas: the output node below
-    // ends up claiming the full target rate with nothing feeding it.
+    // Tests 4 and 6 cover the import-covered and uncapped cases; this one takes
+    // the third, a cap below demand. The solver drops the liquid_copper recipe
+    // for the phase-transfer route, so no in-graph machine consumes
+    // copper_powder, but the LP still draws it for the target. That draw gets
+    // its own boundary input node, so the canvas shows what feeds the output.
     const initialCount = await inputRows(page).count();
     const urlBeforeAdd = page.url();
     await addInputRow(page, "copper_powder");
@@ -527,7 +521,7 @@ test.describe("InputsPanel golden-path coverage", () => {
       page.locator(
         '[data-testid="product-node"][data-flavor="inputProduct"][data-item-id="copper_powder"]',
       ),
-    ).toHaveCount(0);
+    ).toHaveCount(1);
     // The output node stays: copper_powder is still a target.
     await expect(
       page.locator(
