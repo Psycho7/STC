@@ -6,7 +6,7 @@ import {
   checkRawOnlyBoundary,
   checkTargetsMet,
 } from "./invariants";
-import { withoutGasMachines } from "./closed-form-fixtures";
+import { withLegacyRoutesOnly } from "./closed-form-fixtures";
 import { pack } from "../data/load";
 import type { ItemTarget } from "../data/targets";
 import type { ItemOverride } from "../data/plan";
@@ -17,7 +17,7 @@ import type { RecipePack } from "@aef/schema";
 // liquid_copper_enr route, observe iron_powder stays at 1 via the alternate) no
 // longer holds on the full pack. Solving D6 against a pack without the
 // gas-machine recipes keeps the pre-gas copper topology the witness needs.
-const legacyPack: RecipePack = withoutGasMachines(pack);
+const legacyPack: RecipePack = withLegacyRoutesOnly(pack);
 
 // Regression suite for the small-rate / override producer-drop defect class
 // (bug-hunt 2026-06-16, D1-D7). The shared failure: at small target magnitudes

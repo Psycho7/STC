@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 //
-// Event-cohort overrides against the whole app (#144): the v1.5 cohort is the
-// pack's own version but its event has ended, so it defaults off and a plan
+// Event-cohort overrides against the whole app (#144), on the shipped pack plus
+// the synthetic v1.5 chain (event-cohort.testkit): v1.5 is older than the
+// pack's own version, so it defaults off and a plan
 // targeting an event item boots blocked; a stored `true` flips it on and the
 // plan solves, a stored `false` keeps it off, and the boot validation
 // failure names the cohort in the UI language (default locale zh - no
@@ -27,6 +28,12 @@ vi.mock("./canvas/layout", async (importOriginal) => {
     ...orig,
     layoutRenderPlan: vi.fn(async () => ({ nodes: [], edges: [] })),
   };
+});
+
+vi.mock("./data/load", async (importOriginal) => {
+  const orig = await importOriginal<typeof import("./data/load")>();
+  const { withEventCohort } = await import("./data/event-cohort.testkit");
+  return { pack: withEventCohort(orig.pack) };
 });
 
 // A seam for the reason-only transition below: the core is left alone until a
@@ -83,11 +90,12 @@ import { loadI18n } from "./data/i18n";
 import { EVENT_COHORT_OVERRIDES_STORAGE_KEY } from "./data/storage-keys";
 import { LUNG_PLAN, canvasSpy, flipStoredOverrides } from "./App.testkit";
 import { pickerTile } from "./components/panel.testkit";
+import { EVENT_LUNG, EVENT_POLY } from "./data/event-cohort.testkit";
 
 // The localized producer-unavailable copy the banner must render: the item's
 // display name plus the cohort, per the T3 string.
 const zhCohortError = loadI18n("zh").t("app.error.producer-unavailable.event", {
-  item: loadI18n("zh").displayName("activity_xiranite_lung"),
+  item: loadI18n("zh").displayName(EVENT_LUNG),
   cohort: "v1.5",
 });
 
@@ -116,12 +124,12 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-test("the lung plan boots blocked with no stored override (ended pack cohort off)", async () => {
+test("the lung plan boots blocked with no stored override (past cohort off)", async () => {
   window.location.hash = "#" + (await encodePlan(LUNG_PLAN));
   render(<App />);
 
-  // Nothing stored, so the default rule decides: v1.5 is the pack's own
-  // cohort, but its event has ended.
+  // Nothing stored, so the default rule decides: v1.5 is not the pack's own
+  // cohort, so it is off.
   const alert = await screen.findByRole("alert");
   expect(alert.textContent).toContain(zhCohortError);
   expect(screen.getAllByTestId("target-row")).toHaveLength(1);
@@ -213,7 +221,7 @@ test("a flip that leaves the blocking cohort off keeps the blocked banner", asyn
 });
 
 test("a mid-session flip off banners without clearing the render; flipping back re-solves", async () => {
-  // v1.5 defaults off now that its event has ended; start from a stored on.
+  // v1.5 is a past cohort and defaults off; start from a stored on.
   window.localStorage.setItem(
     EVENT_COHORT_OVERRIDES_STORAGE_KEY,
     '{"v1.5": true}',
@@ -266,7 +274,7 @@ test("a reason-only availability change with an unchanged id set updates the ban
   // touches a cohort the pack does not carry, so the id set cannot move.
   availabilitySpy.recast = {
     kind: "manual",
-    recipeId: "activity_xiranite_lung",
+    recipeId: EVENT_LUNG,
   };
   flipStoredOverrides('{"v1.5": false, "v1.1": true}');
 
@@ -275,8 +283,8 @@ test("a reason-only availability change with an unchanged id set updates the ban
   await waitFor(() =>
     expect(screen.getByRole("alert").textContent).toContain(
       loadI18n("zh").t("app.error.producer-unavailable.manual", {
-        item: loadI18n("zh").displayName("activity_xiranite_lung"),
-        recipe: loadI18n("zh").displayName("activity_xiranite_lung"),
+        item: loadI18n("zh").displayName(EVENT_LUNG),
+        recipe: loadI18n("zh").displayName(EVENT_LUNG),
       }),
     ),
   );
@@ -301,7 +309,7 @@ test("the header gear button opens the settings panel; Escape closes it", async 
   fireEvent.click(screen.getByRole("button", { name: "打开设置" }));
   const dialog = screen.getByRole("dialog");
   expect(dialog.textContent).toContain("v1.5");
-  // The v1.5 event has ended, so its row reads past; the stored on override
+  // v1.5 is older than the pack, so its row reads past; the stored on override
   // still holds the switch on.
   expect(dialog.textContent).toContain("往期");
   expect(
@@ -329,7 +337,7 @@ test("a stored off override dims the cohort's items in both pickers with the hin
 
   // Targets picker: one click on Add target opens the picker directly (R4).
   fireEvent.click(screen.getByRole("button", { name: "添加目标" }));
-  const lungTile = pickerTile("activity_xiranite_lung")!;
+  const lungTile = pickerTile(EVENT_LUNG)!;
   expect(lungTile).not.toBeNull();
   expect(lungTile.disabled).toBe(true);
   // The target picker also carries the area line: the default settlement
@@ -343,7 +351,7 @@ test("a stored off override dims the cohort's items in both pickers with the hin
 
   // Inputs picker: same cohort, same dimming, same hint line.
   fireEvent.click(screen.getByRole("button", { name: "添加输入" }));
-  const polyTile = pickerTile("activity_copper_poly")!;
+  const polyTile = pickerTile(EVENT_POLY)!;
   expect(polyTile).not.toBeNull();
   expect(polyTile.disabled).toBe(true);
   const inputHint = document.querySelector('[data-testid="picker-hint"]')!;

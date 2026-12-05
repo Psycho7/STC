@@ -195,6 +195,7 @@ test.each(["en", "zh"] as const)(
     const text = (await screen.findByRole("alert")).textContent ?? "";
     expect(text).toContain(t.t("app.error.blocked.recipes"));
     expect(text).not.toContain(t.t("app.error.blocked.settings"));
+    expect(text).not.toContain(t.t("app.error.blocked.settings-area"));
   },
 );
 
@@ -256,6 +257,9 @@ test("disabling the last producer in the panel banners the adopted plan; re-enab
   expect(banner.textContent).toContain(i18n.t("app.error.blocked.recipes"));
   expect(banner.textContent).not.toContain(
     i18n.t("app.error.blocked.settings"),
+  );
+  expect(banner.textContent).not.toContain(
+    i18n.t("app.error.blocked.settings-area"),
   );
   expect(screen.getAllByTestId("target-row")).toHaveLength(1);
   expectNoRejection();

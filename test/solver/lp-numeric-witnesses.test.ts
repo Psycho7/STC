@@ -65,12 +65,18 @@ describe("exact tableau primals: no phantom deficit", () => {
 });
 
 describe("exact dyadic snap: no phantom deficit", () => {
-  it("copper-script43 with copper_ore capped at 604395/10000 per second", () => {
+  // The same cap as the window-0 witness below, read at the default snap
+  // window. The draw must sit on the cap, or the rates carry no large
+  // denominators and nothing is tested.
+  it("copper-script43 with copper_ore capped at 500019/10000 per second", () => {
     const r = solveLp({
       targets: targetsOf("copper-script43"),
       pack: netted,
-      itemOverrides: capped("copper_ore", "604395", "10000"),
+      itemOverrides: capped("copper_ore", "500019", "10000"),
     });
+    expect(r.draws.get("copper_ore")?.equals(new Fraction(500019, 10000))).toBe(
+      true,
+    );
     expect(deficitIds(r)).toEqual([]);
     expect(r.softFeasible).toBe(true);
   });
@@ -85,9 +91,11 @@ describe("exact dyadic snap: no phantom deficit", () => {
     expect(r.softFeasible).toBe(false);
   });
 
+  // The share link of the n60 plan less its 11 v1.5 event targets, which left
+  // the pack with game 1.7.
   it("many-n60 with every target at 1/7 of its rate", async () => {
     const n60 =
-      "#v1.H4sIAAAAAAAAA62WwW6jMBCG32XOtBtCtkl5g95W2mNVWYM9ULeO7RrTNory7hWCZsWp2hkuiMv_Mf49Mz9niKhfoX4E8qa15MyNRqd_tahzSDY4bKCAze12fGLVNPsDER6q6r7c79uyqRosTXnX3m20pnZ_uN9sNTwVkDF1lHuoH89gMx0fDNSAOtt3m09KhxgpqRjcCQpImOkPpb-koT6DH45QQwkFGPJher9cih8wSh9jXovVYb8WKofgVmB92oTeZhLzrqAmfK7CIZ9WZbnBd6vB_NB1JGqLK261utg1NSFnR0a1IRhVSgFbKaCSAnZSwG8BIJFWz1Fk44yQGDkjJFbOCImZM4Jjp8bUBD_OmkisYvgwJGAcM2crzmL-x6flPPko1d84-zZYo6JDn1WXsO9Z7fkjlNOwM5QZsrOa2SVXsaDwUS2vXnzTI0NWxQsKPGRHz6wPSXB2_pSlU5_Rcdvnn1peghjQP5PjbCp6G2xUvU42ZtZWWAA4g7QAcAJrAeDE1RIgd2En92HHcqK1Lo_LlDdOHfYKtTVM6TSNIjFzEpcAjvcjwXpKnBU2aj8ws4_-_f8ulHO9c2Nys-Nnkv9H8jxdvgAzDixAGRAAAA";
+      "#v1.H4sIAAAAAAAAA6WVy2rDMBBF_2XWSRs_Gif-g-4KXYYgxtLYUatIiqyQlpB_LyZ9kEUpndkYYThH0tWMdIaI-hXaDZA3vSVn5hqdvu9R55BscNjBDBZ35fTFquuaFRGuqmpdNE1fdFWHhSmW_XKhNfXNar0oNWxnkDENlEdoN2ewmfaPBlroQs6OjOpDMKqAGSTM9ETpmTS0Z_DHPbQw_Tfkw3V8ucx-E5RSQSUV1FLBg0CQSKtdFMX4qSjlikquqOUKTpwaUxe8Ip9EsIrhZEjg2GfHh_mThxgpqWuOUn7u7OFojYoOfVZDwnFkleef0pIv1fuY-TSzSr7hUkbLVy8-6ckhW8ULCjL0x2EgweQhCfbO77L0PmZ03PL5oeVLEAvGHTnOTUWHo41q1MnGzLoVbgSlVFBJBbVYIE-hludQs5LorcvTZcprpwFHhdoaJnrtRhHM7MRbQck0WE8pM9kTZvbW32xCbzP3xL5wbnZuernZz88V_8fLs718APJHCALbDAAA";
     const outcome = await loadPlan(n60, pack);
     if (outcome.kind === "error") throw new Error("n60 plan did not load");
     const targets = outcome.plan.targets.map((t) => {
@@ -106,9 +114,11 @@ describe("exact dyadic snap: no phantom deficit", () => {
 });
 
 describe("window-0 re-snap: a mis-snapped row closes", () => {
-  // At a 1e-6 snap window the cs43 copper_ore 604395/10000 witness mis-snaps
+  // At a 1e-6 snap window the cs43 copper_ore 500019/10000 witness mis-snaps
   // a rate on the copper_nugget row. The repair loop must re-read the row's
-  // live producers and consumers exactly before it reports a deficit.
+  // live producers and consumers exactly before it reports a deficit. (The
+  // game 1.7 copper route cut the plan's ore demand to 101/2, so the cap sits
+  // just under that now; 604395/10000 no longer binds.)
   const defaults = { ...extractionTuning };
   afterEach(() => {
     Object.assign(extractionTuning, defaults);
@@ -119,7 +129,7 @@ describe("window-0 re-snap: a mis-snapped row closes", () => {
     return solveLp({
       targets: targetsOf("copper-script43"),
       pack: netted,
-      itemOverrides: capped("copper_ore", "604395", "10000"),
+      itemOverrides: capped("copper_ore", "500019", "10000"),
     });
   }
 

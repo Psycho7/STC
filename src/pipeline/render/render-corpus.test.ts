@@ -13,7 +13,7 @@ import { describe, it, expect, vi } from "vitest";
 import Fraction from "fraction.js";
 import {
   CLOSED_FORM_FIXTURES,
-  withoutGasMachines,
+  withLegacyRoutesOnly,
 } from "../../solver/closed-form-fixtures";
 import { solvePlanWithIntermediates } from "../../solver/index";
 import type { Target } from "../../data/targets";
@@ -34,7 +34,7 @@ import { MULTI_TARGET_PLANS } from "./corpus-plans";
 // were written to exercise. Those suites solve against a pack without the
 // gas-machine recipes; every pre-v1.4 recipe is unchanged upstream, so this
 // reproduces the exact plans the regressions pinned.
-const legacyPack = withoutGasMachines(pack);
+const legacyPack = withLegacyRoutesOnly(pack);
 import { checkRepresentable, checkMassBalance } from "../../solver/invariants";
 import { solveLp } from "../../solver/lp";
 

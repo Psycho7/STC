@@ -8,7 +8,7 @@
 // deliberate behaviour changes, and the question this test now answers is which
 // lines they reach. Every field of every other edge and node must still match
 // the extraction byte for byte, and the keys that do differ must be exactly the
-// ones the six tables below enumerate. The ratchet tables in the e2e geometry
+// ones the five tables below enumerate. The ratchet tables in the e2e geometry
 // audit cannot say that:
 // every cell is an upper bound compared with toBeLessThanOrEqual, so a
 // relocation that lowers a count passes silently. A whole-scene diff cannot say
@@ -33,9 +33,17 @@
 // when a free-supply target's export stopped drawing from a card of its own
 // and joined its item's input card. That change removes the node
 // u:in:gas_inert:target, so e:20's source id becomes u:in:gas_inert; the edge
-// ids e:0..e:25 are unchanged. gas-web carries no F, D, J, K, A, H or B entries
-// because its rewritten fixture already holds their moves; its G, P and N
-// entries, and any R entry, are measured against the rewritten fixture.
+// ids e:0..e:25 are unchanged. gas-web's fixture was rewritten again at the 1.7
+// refresh (second exception below), so it carries no table entries.
+//
+// Second exception: the game 1.7 data refresh rerouted seven plans (copper_enr
+// now comes from the formation arrays through the magic balancer, and
+// coupon-web lost its v1.5 event chain), so their edges and nodes are not the
+// ones the extraction routed. Their fixtures -- multi6, script43, coupon-web,
+// gas-web, transmuters, copper-script43 and script43-xiranite -- were
+// rewritten from the tree at that refresh and already hold every move the
+// tables below name, so those plans carry no table entries. Edge ids the notes
+// below cite for them name the pre-refresh fixtures.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -343,151 +351,8 @@ const MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
     "e:32",
     "e:34",
   ],
-  "copper-script43": [
-    "e:0",
-    "e:1",
-    "e:2",
-    "e:4",
-    "e:6",
-    "e:7",
-    "e:8",
-    "e:9",
-    "e:10",
-    "e:11",
-    "e:12",
-    "e:13",
-    "e:14",
-    "e:15",
-    "e:16",
-    "e:18",
-    "e:19",
-    "e:20",
-    "e:21",
-    "e:22",
-    "e:24",
-    "e:25",
-    "e:26",
-    "e:27",
-    "e:31",
-    "e:32",
-    "e:33",
-    "e:35",
-    "e:3",
-    "e:5",
-    "e:17",
-    "e:23",
-    "e:28",
-    "e:29",
-    "e:30",
-    "e:34",
-  ],
-  "coupon-web": [
-    "e:6",
-    "e:7",
-    "e:8",
-    "e:11",
-    "e:13",
-    "e:17",
-    "e:20",
-    "e:27",
-    "e:29",
-  ],
   default: ["e:5"],
   equip4: ["e:0", "e:13"],
-  multi6: [
-    "e:1",
-    "e:3",
-    "e:4",
-    "e:5",
-    "e:6",
-    "e:7",
-    "e:8",
-    "e:9",
-    "e:10",
-    "e:12",
-    "e:13",
-    "e:15",
-    "e:18",
-    "e:20",
-    "e:23",
-    "e:24",
-    "e:26",
-    "e:27",
-    "e:28",
-    "e:30",
-    "e:31",
-    "e:32",
-    "e:35",
-    "e:38",
-    "e:39",
-    "e:40",
-    "e:41",
-    "e:42",
-    "e:43",
-    "e:44",
-    "e:45",
-    "e:46",
-    "e:47",
-    "e:48",
-    "e:49",
-    "e:50",
-    "e:51",
-    "e:52",
-    "e:53",
-    "e:54",
-    "e:55",
-    "e:56",
-    "e:60",
-    "e:61",
-    "e:62",
-    "e:63",
-    "e:64",
-    "e:67",
-    "e:69",
-    "e:71",
-    "e:73",
-    "e:74",
-    "e:77",
-    "e:78",
-    "e:79",
-    "e:81",
-    "e:82",
-    "e:83",
-    "e:84",
-    "e:85",
-    "e:86",
-    "e:87",
-    "e:88",
-    "e:89",
-    "e:90",
-    "e:91",
-    "e:0",
-    "e:2",
-    "e:11",
-    "e:14",
-    "e:16",
-    "e:17",
-    "e:19",
-    "e:21",
-    "e:22",
-    "e:25",
-    "e:29",
-    "e:33",
-    "e:34",
-    "e:36",
-    "e:37",
-    "e:57",
-    "e:58",
-    "e:59",
-    "e:65",
-    "e:66",
-    "e:68",
-    "e:70",
-    "e:72",
-    "e:75",
-    "e:76",
-    "e:80",
-  ],
   "rot-bottled_food_3": [
     "e:2",
     "e:5",
@@ -510,80 +375,13 @@ const MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
     "e:18",
   ],
   "rot-bottled_food_4": ["e:5", "e:6", "e:9", "e:11", "e:14"],
-  script43: [
-    "e:0",
-    "e:1",
-    "e:2",
-    "e:4",
-    "e:6",
-    "e:7",
-    "e:8",
-    "e:9",
-    "e:10",
-    "e:11",
-    "e:12",
-    "e:14",
-    "e:15",
-    "e:20",
-    "e:22",
-    "e:27",
-    "e:28",
-    "e:29",
-  ],
-  "script43-xiranite": [
-    "e:0",
-    "e:1",
-    "e:2",
-    "e:4",
-    "e:6",
-    "e:7",
-    "e:8",
-    "e:9",
-    "e:10",
-    "e:11",
-    "e:12",
-    "e:14",
-    "e:17",
-    "e:20",
-    "e:21",
-    "e:22",
-    "e:23",
-    "e:27",
-    "e:28",
-    "e:29",
-    "e:30",
-  ],
-  transmuters: [
-    "e:0",
-    "e:1",
-    "e:4",
-    "e:7",
-    "e:10",
-    "e:11",
-    "e:13",
-    "e:14",
-    "e:15",
-  ],
-  "gas-web": [
-    "e:2",
-    "e:3",
-    "e:4",
-    "e:9",
-    "e:10",
-    "e:11",
-    "e:12",
-    "e:13",
-    "e:14",
-    "e:15",
-    "e:16",
-  ],
 };
 
 // `edge:e:43:u:class:q:51->...plant_grass_1.railY` -> `e:43`.
 const edgeHeadOf = (key: string): string | null =>
   /^edge:(e:\d+):/.exec(key)?.[1] ?? null;
 
-// The sixth named delta: family S (see MOVED) moves these cards inside their
+// The fifth named delta: family S (see MOVED) moves these cards inside their
 // layers, and family C shifts the cards right of a gap its grouped chips
 // widened. A listed node may differ
 // in x or y; every other node still compares exact, and a listed node that
@@ -608,95 +406,6 @@ const NODES_MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
     "u:class:q:6",
     "u:class:q:9",
     "u:out:xiranite_enr_powder",
-  ],
-  "copper-script43": [
-    "u:class:q:12",
-    "u:in:copper_ore",
-    "u:in:liquid_water",
-    "u:class:q:0",
-    "u:class:q:1",
-    "u:class:q:10",
-    "u:class:q:11",
-    "u:class:q:14",
-    "u:class:q:17",
-    "u:class:q:2",
-    "u:class:q:25",
-    "u:class:q:28",
-    "u:class:q:3",
-    "u:class:q:32",
-    "u:class:q:4",
-    "u:class:q:5",
-    "u:class:q:6",
-    "u:class:q:7",
-    "u:class:q:8",
-    "u:class:q:9",
-    "u:out:copper_powder",
-    "u:out:equip_script_4_3",
-    "u:out:iron_powder",
-    "u:surplus:liquid_sewage",
-  ],
-  multi6: [
-    "loop:plant_grass_1",
-    "loop:plant_grass_2",
-    "u:class:q:5",
-    "u:class:q:6",
-    "u:class:q:7",
-    "u:class:q:10",
-    "u:class:q:13",
-    "u:class:q:15",
-    "u:class:q:25",
-    "u:class:q:39",
-    "u:class:q:59",
-    "u:in:iron_ore",
-    "u:in:liquid_water:loop:plant_grass_1",
-    "u:in:liquid_water:loop:plant_grass_2",
-    "u:in:originium_ore",
-    "u:out:proc_battery_3",
-    "loop:plant_moss_3",
-    "u:cat:gas_xiranite",
-    "u:class:q:0",
-    "u:class:q:1",
-    "u:class:q:11",
-    "u:class:q:12",
-    "u:class:q:14",
-    "u:class:q:16",
-    "u:class:q:17",
-    "u:class:q:18",
-    "u:class:q:19",
-    "u:class:q:2",
-    "u:class:q:20",
-    "u:class:q:21",
-    "u:class:q:22",
-    "u:class:q:23",
-    "u:class:q:24",
-    "u:class:q:26",
-    "u:class:q:27",
-    "u:class:q:28",
-    "u:class:q:29",
-    "u:class:q:3",
-    "u:class:q:30",
-    "u:class:q:31",
-    "u:class:q:32",
-    "u:class:q:33",
-    "u:class:q:36",
-    "u:class:q:4",
-    "u:class:q:45",
-    "u:class:q:49",
-    "u:class:q:61",
-    "u:class:q:62",
-    "u:class:q:65",
-    "u:class:q:8",
-    "u:class:q:9",
-    "u:in:copper_ore",
-    "u:in:gas_inert",
-    "u:in:gas_xiranite",
-    "u:in:quartz_sand",
-    "u:out:bottled_food_5",
-    "u:out:bottled_rec_hp_5",
-    "u:out:copper_enr_cmpt",
-    "u:out:equip_script_2",
-    "u:out:glass_enr_cmpt",
-    "u:surplus:liquid_sewage",
   ],
   battery5: [
     "loop:liquid_xiranite_poly",
@@ -737,8 +446,11 @@ const nodeIdOf = (key: string): string | null =>
 // did. Keyed by the full edge id and narrower than MOVED -- only the three seat
 // fields of a listed edge may differ -- because A moves no polyline, column,
 // level or node placement, and the test should keep saying so.
+// CHIP_CARD_CLEARANCE (2026-09-24) also stood each of these seats the
+// clearance past the card edge it dodges, within the same three fields; the
+// RULE seats it moved all sat in plans whose fixtures the 1.7 refresh rewrote.
 //
-// All six tables compose: an unlisted key still compares exact, the union of
+// All five tables compose: an unlisted key still compares exact, the union of
 // what they permit is the whole permitted delta, and a listed edge that stops
 // differing fails whichever table lists it, so no list can rot into a blanket
 // waiver.
@@ -752,45 +464,8 @@ const CHIP_SEATS_MOVED: Readonly<Record<string, ReadonlyArray<string>>> = {
     "e:6:u:class:q:14->u:class:q:16:liquid_xiranite_lowpoly",
     "e:18:u:class:q:28->u:class:q:8:xiranite_poly",
   ],
-  // e:63 left this list with J (see MOVED): the vertical its chip slid off
-  // was e:12's jog descent, which the drawn-frame floor no longer draws.
-  multi6: [
-    "e:26:u:class:q:27->u:class:q:18:copper_nugget",
-    "e:46:u:class:q:54->u:class:q:14:plant_grass_2",
-  ],
-  transmuters: [
-    "e:3:u:cat:liquid_xiranite->u:class:q:11:liquid_xiranite",
-    "e:11:u:class:q:4->u:class:q:0:copper_nugget",
-  ],
-  "copper-script43": ["e:26:u:class:q:9->u:class:q:32:gas_xiranite_enr"],
-  // Family R (see MOVED): script43-xiranite e:1 leaves its level, and these
-  // two chips slide off the vertical that now crosses them.
-  "script43-xiranite": [
-    "e:24:u:in:copper_ore->u:class:q:11:copper_ore",
-    "e:31:u:in:liquid_water->u:class:q:11:liquid_water",
-  ],
   "rot-bottled_rec_hp_1": ["e:4:u:class:q:4->u:class:q:5:plant_moss_1"],
   "rot-proc_bomb_1": ["e:4:u:class:q:4->u:class:q:5:plant_bbflower_1"],
-};
-
-// The fifth named delta: CHIP_CARD_CLEARANCE (2026-09-24) stands every slide
-// seat the clearance past the card edge it dodges and grows the box the rule
-// seat is tested with, so two kinds of seat moved and nothing else did. The
-// thirteen seats the slide already stamped shifted by exactly the clearance
-// and stay covered by CHIP_SEATS_MOVED above; these are the five RULE seats
-// that landed flush on a foreign card and slid off it (multi6 e:28, script43
-// e:14, script43-xiranite e:14, copper-script43 e:18 and e:34 -- e:34 off a
-// port-furniture strip, the only blocker family the raw card gap cannot see).
-// Same three fields as CHIP_SEATS_MOVED: the clearance moves no polyline,
-// column, level or node placement.
-const CHIP_CLEARANCE_SEATS: Readonly<Record<string, ReadonlyArray<string>>> = {
-  multi6: ["e:28:u:class:q:28->u:class:q:19:copper_nugget"],
-  script43: ["e:14:u:class:q:23->u:class:q:6:gas_copper"],
-  "script43-xiranite": ["e:14:u:class:q:23->u:class:q:6:gas_copper"],
-  "copper-script43": [
-    "e:18:u:class:q:28->u:class:q:7:gas_copper",
-    "e:34:u:in:iron_ore->u:class:q:10:iron_ore",
-  ],
 };
 
 // The third named delta: family H gives a fan-out trunk with no near member a
@@ -806,36 +481,7 @@ const FAR_OWNERS_SEATED: Readonly<Record<string, ReadonlyArray<string>>> = {
     "e:0:u:cat:gas_xiranite->u:class:q:23:gas_xiranite",
     "e:30:u:in:gas_xiranite->u:class:q:2:gas_xiranite",
   ],
-  multi6: [
-    "e:0:u:cat:gas_xiranite->u:class:q:12:gas_xiranite",
-    "e:65:u:in:copper_ore->u:class:q:22:copper_ore",
-  ],
-  script43: [
-    "e:0:u:cat:gas_xiranite->u:class:q:20:gas_xiranite",
-    "e:24:u:in:gas_inert->u:class:q:1:gas_inert",
-    "e:26:u:in:gas_xiranite->u:class:q:3:gas_xiranite",
-  ],
-  "coupon-web": [
-    "e:0:u:cat:gas_xiranite->u:class:q:20:gas_xiranite",
-    "e:25:u:in:gas_inert->u:class:q:3:gas_inert",
-    "e:27:u:in:gas_xiranite->u:class:q:1:gas_xiranite",
-  ],
   "rot-bottled_food_4": ["e:12:u:in:iron_ore->u:class:q:3:iron_ore"],
-  transmuters: [
-    "e:0:u:cat:gas_xiranite->u:class:q:13:gas_xiranite",
-    "e:20:u:in:gas_xiranite->u:class:q:2:gas_xiranite",
-  ],
-  "copper-script43": [
-    "e:0:u:cat:gas_xiranite->u:class:q:25:gas_xiranite",
-    "e:28:u:in:gas_inert->u:class:q:2:gas_inert",
-    "e:30:u:in:gas_xiranite->u:class:q:4:gas_xiranite",
-  ],
-  "script43-xiranite": [
-    "e:0:u:cat:gas_xiranite->u:class:q:20:gas_xiranite",
-    "e:15:u:class:q:27->u:class:q:5:xiranite_enr_powder",
-    "e:25:u:in:gas_inert->u:class:q:1:gas_inert",
-    "e:27:u:in:gas_xiranite->u:class:q:3:gas_xiranite",
-  ],
 };
 
 // The fourth named delta: family B swaps the two fan-out columns of `default`'s
@@ -885,17 +531,11 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       const seats = CHIP_SEATS_MOVED[scenario.id] ?? [];
       const seated = FAR_OWNERS_SEATED[scenario.id] ?? [];
       const swapped = COLUMNS_SWAPPED[scenario.id] ?? [];
-      const cleared = CHIP_CLEARANCE_SEATS[scenario.id] ?? [];
       const movedNodes = NODES_MOVED[scenario.id] ?? [];
       const seatKeys = new Map<string, string>();
       for (const id of seats) {
         for (const field of SEAT_FIELDS)
           seatKeys.set(`edge:${id}.${field}`, id);
-      }
-      const clearanceKeys = new Map<string, string>();
-      for (const id of cleared) {
-        for (const field of SEAT_FIELDS)
-          clearanceKeys.set(`edge:${id}.${field}`, id);
       }
       const totalKeys = new Map<string, string>();
       for (const id of seated) {
@@ -912,7 +552,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       const seatsSeen = new Set<string>();
       const seatedSeen = new Set<string>();
       const swappedSeen = new Set<string>();
-      const clearedSeen = new Set<string>();
       const movedNodesSeen = new Set<string>();
       for (const key of new Set([...lhs.keys(), ...rhs.keys()])) {
         if (Object.is(lhs.get(key), rhs.get(key))) continue;
@@ -925,8 +564,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
         if (owner !== undefined) seatedSeen.add(owner);
         const slot = slotKeys.get(key);
         if (slot !== undefined) swappedSeen.add(slot);
-        const clearance = clearanceKeys.get(key);
-        if (clearance !== undefined) clearedSeen.add(clearance);
         const node = nodeIdOf(key);
         const head = edgeHeadOf(key);
         if (node !== null && movedNodes.includes(node))
@@ -935,8 +572,7 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
         else if (
           seat === undefined &&
           owner === undefined &&
-          slot === undefined &&
-          clearance === undefined
+          slot === undefined
         )
           unexpected.push(`${key}: ${lhs.get(key)} -> ${rhs.get(key)}`);
       }
@@ -949,7 +585,6 @@ describe("the level-occupancy extraction routes the corpus identically", () => {
       expect([...seatsSeen].sort()).toEqual([...seats].sort());
       expect([...seatedSeen].sort()).toEqual([...seated].sort());
       expect([...swappedSeen].sort()).toEqual([...swapped].sort());
-      expect([...clearedSeen].sort()).toEqual([...cleared].sort());
       expect([...movedNodesSeen].sort()).toEqual([...movedNodes].sort());
     }, 600_000);
   }

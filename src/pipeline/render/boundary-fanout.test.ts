@@ -9,7 +9,7 @@
 import { describe, it, expect } from "vitest";
 import Fraction from "fraction.js";
 import { pack } from "../../data/load";
-import { withoutGasMachines } from "../../solver/closed-form-fixtures";
+import { withLegacyRoutesOnly } from "../../solver/closed-form-fixtures";
 import { solveForRender } from "../solveForRender";
 import { isInputProductUnit } from "../types";
 import type { RenderPlan, RenderUnitInputProduct } from "../types";
@@ -24,7 +24,7 @@ const RATE_ONE = { num: "1", denom: "1" } as const;
 
 // game v1.4's gas machines reroute the xiranite chain, so the water fanout the
 // aggregate fixture needs only forms on the pre-gas topology.
-const legacyPack: RecipePack = withoutGasMachines(pack);
+const legacyPack: RecipePack = withLegacyRoutesOnly(pack);
 
 type SolvedPlan = {
   plan: RenderPlan;
