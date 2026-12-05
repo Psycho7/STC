@@ -71,9 +71,10 @@ const TEXT = {
 // supply is a structural fork: it drops copper_powder's mass-balance row and
 // its producer chain, which makes the liquid_copper recipe the cheap route and
 // is what actually puts the item across the boundary. Any finite cap restores
-// the row, and the solver switches to phase_trans_1-liquid_copper (which
-// consumes no copper_powder). A capped raw target still gets a boundary card
-// fed from what the LP draws for it, so the input node stays either way.
+// the row, and a cap below demand also switches the solver to
+// phase_trans_1-liquid_copper (which consumes no copper_powder). A capped
+// target still gets a boundary card fed from what the LP draws for it, so the
+// input node stays either way.
 // Test 6 takes the uncapped case, Test 4 the import-covered cap, Test 7 the
 // below-demand cap.
 //
@@ -450,9 +451,9 @@ test.describe("InputsPanel golden-path coverage", () => {
     // copper_powder the cheap route, and that in-graph consumption is what puts
     // the item across the boundary. Free supply also lets the target's export
     // draw from that same input card, so the item gets one merged input card;
-    // finite-supply items never share it. Any finite cap flips the route to the
-    // phase-transfer recipe, which consumes no copper_powder; Test 7 covers
-    // what the canvas shows then.
+    // finite-supply items never share it. Any cap below demand flips the route
+    // to the phase-transfer recipe, which consumes no copper_powder; Test 7
+    // covers what the canvas shows then.
     const urlBefore = page.url();
     await addInputRow(page, "copper_powder");
 
