@@ -300,10 +300,9 @@ test.describe("InputsPanel golden-path coverage", () => {
     // BELOW demand does not produce a partial import, it flips the route: with
     // copper_powder no longer free, the cheap liquid_copper recipe that eats it
     // stops being optimal and the solver switches to the phase-transfer recipe,
-    // which consumes none. Nothing in-graph consumes copper_powder then, and a
-    // boundary input node is only emitted for an item an in-graph machine
-    // consumes, so there is no node left to assert on. Only a cap the solver
-    // can satisfy entirely by importing keeps the boundary node.
+    // which consumes none. The boundary node then carries only the LP's draw
+    // for the target, which Test 7 covers; this test wants the import-covered
+    // cap.
     const urlAfterItem = page.url();
     await rateInput.fill("120");
     // fill() does not blur, and the panel commits only on blur or Enter.
@@ -452,8 +451,8 @@ test.describe("InputsPanel golden-path coverage", () => {
     // the item across the boundary. Free supply also lets the target's export
     // draw from that same input card, so the item gets one merged input card;
     // finite-supply items never share it. Any finite cap flips the route to the
-    // phase-transfer recipe, which consumes no copper_powder, and the input card
-    // disappears.
+    // phase-transfer recipe, which consumes no copper_powder; Test 7 covers
+    // what the canvas shows then.
     const urlBefore = page.url();
     await addInputRow(page, "copper_powder");
 
