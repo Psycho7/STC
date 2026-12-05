@@ -229,8 +229,8 @@ export function SettingsPanel({
           ) : null}
           {/* The Recipes section (#125), which renders its own
               .settings-section so the body stays a plain list of them. It reads
-              last: it is by far the longest, so the three short controls above
-              stay reachable without scrolling past the whole catalogue. */}
+              last: it is by far the longest, so the short controls above stay
+              reachable without scrolling past the whole catalogue. */}
           <RecipeToggles
             pack={pack}
             unavailableCauses={unavailableCauses}

@@ -397,8 +397,8 @@ function filterRecipes(value: string): void {
   });
 }
 
-// Recipes reads last: it is the longest section by far, and the three short
-// controls above it stay reachable without scrolling past 123 producer rows.
+// Recipes reads last: it is the longest section by far, and the short controls
+// above it stay reachable without scrolling past 123 producer rows.
 function sectionLabels(): (string | null)[] {
   return [...document.querySelectorAll<HTMLElement>(".settings-section")].map(
     (s) => s.getAttribute("aria-label"),
