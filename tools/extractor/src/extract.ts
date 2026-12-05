@@ -4,6 +4,7 @@ import {
   akeMachineId,
   akeTransportKind,
   deriveEnvironments,
+  DOMAIN_TRANSFER_MACHINE,
   joinAndAssert,
   loadAkeData,
   type AkeSnapshot,
@@ -649,7 +650,6 @@ function stampWorldNodes(
 // jinlong. Upstream stamps no location on these rows, so the stamp is derived
 // from the key (domain_key_<location>) against the pack's two locations, and
 // the planner's area gate then blocks a same-domain transfer.
-const DOMAIN_TRANSFER_MACHINE = "__domain_transfer";
 const DOMAIN_KEY_PREFIX = "domain_key_";
 const DOMAIN_COUNT = 2;
 

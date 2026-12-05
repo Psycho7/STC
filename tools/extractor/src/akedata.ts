@@ -80,7 +80,7 @@ const TUNDRA_DOMAIN = "domain_1";
 
 // Every domain-transfer recipe hands back the same hub value, so the output
 // quantity is a function of the item's FactoryItemTable value.
-const DOMAIN_TRANSFER_MACHINE = "__domain_transfer";
+export const DOMAIN_TRANSFER_MACHINE = "__domain_transfer";
 const DOMAIN_TRANSFER_VALUE = 1500;
 
 // The two transfer directions. Each spends one key of its own domain and
