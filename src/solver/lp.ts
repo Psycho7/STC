@@ -82,7 +82,7 @@ type LpRaw = Record<string, number> & {
   result?: number;
   bounded?: boolean;
   // The most negative unclamped tableau primal, 0 when none is negative.
-  lowestPrimal?: number;
+  lowestPrimal: number;
 };
 
 // Soft penalty weights for the primary objective. Surplus is cheap to leave on
@@ -660,7 +660,7 @@ export function solveLp(input: LpInput): LpResult {
     // the pass falls back exactly as a cost-invalid one does.
     const costValid = (raw: LpRaw): boolean =>
       raw.feasible !== false &&
-      (raw.lowestPrimal ?? 0) >= negativePrimalFloor &&
+      raw.lowestPrimal >= negativePrimalFloor &&
       Math.abs(primaryObjective(raw, recipes, items, costById) - costCap) <=
         costTol &&
       balanceHolds(raw);

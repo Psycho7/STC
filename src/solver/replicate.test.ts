@@ -685,6 +685,55 @@ describe("replicatePerConsumer: co-product producer sharing", () => {
       .reduce((acc, r) => acc.add(r.executionRate), new Fraction(0));
     expect(rawSum.equals(new Fraction(2))).toBe(true);
   });
+
+  // The second item's consumer sits outside the target cone: an augmented
+  // absorber the walk only reaches through its own seed. Its draw must still
+  // count toward the rule, or `p` is minted once per consumer (sum 2x LP).
+  it("shares the producer when an augmented absorber draws the second item", () => {
+    const nodes: Recipe[] = [
+      recipe(
+        "p",
+        [{ item: "raw", qty: 1 }],
+        [
+          { item: "a", qty: 1 },
+          { item: "b", qty: 1 },
+        ],
+      ),
+      recipe("c1", [{ item: "a", qty: 1 }], [{ item: "c1out", qty: 1 }]),
+      recipe("sink", [{ item: "b", qty: 1 }], [{ item: "sinkout", qty: 1 }]),
+      recipe("raw_src", [], [{ item: "raw", qty: 1 }]),
+    ];
+    const g = buildGraph(nodes, [
+      { source: "p", item: "a", target: "c1" },
+      { source: "p", item: "b", target: "sink" },
+      { source: "raw_src", item: "raw", target: "p" },
+    ]);
+    const condensation = condensationOf([
+      { id: "scc:p", recipeIds: ["p"] },
+      { id: "scc:c1", recipeIds: ["c1"] },
+      { id: "scc:sink", recipeIds: ["sink"] },
+      { id: "scc:raw_src", recipeIds: ["raw_src"] },
+    ]);
+    const rates = new Map<RecipeId, Fraction>([
+      ["p", new Fraction(2)],
+      ["c1", new Fraction(2)],
+      ["sink", new Fraction(2)],
+      ["raw_src", new Fraction(2)],
+    ]);
+    const { replicas } = replicatePerConsumer({
+      g,
+      articulation: new Set<RecipeId>(),
+      rates,
+      condensation,
+      targets: [{ itemId: "c1out", ratePerSec: { num: "2", denom: "1" } }],
+      augmented: new Set<RecipeId>(["sink"]),
+    });
+
+    const pReplicas = replicas.filter((r) => r.recipeId === "p");
+    expect(pReplicas).toHaveLength(1);
+    expect(pReplicas[0]!.sharedAtArticulation).toBe(true);
+    expect(pReplicas[0]!.executionRate.equals(new Fraction(2))).toBe(true);
+  });
 });
 
 describe("replicatePerConsumer: SCC intra supply nets the boundary demand", () => {
