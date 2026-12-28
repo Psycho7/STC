@@ -903,15 +903,18 @@ describe("canvas/ItemEdge far-owner total chip", () => {
     expect(drop!.getAttribute("title")).toContain("300/min");
   });
 
-  it("draws no total without the owner stamps that seat the anchor", async () => {
-    // The gate is the SEATED anchor, not the payload: a member that merely
-    // carries the trunk's numbers draws nothing.
-    const member = farOwner();
-    delete member.busChipOwner;
-    delete member.fanoutColumn;
-    renderEdge(member, 1, SPLIT_ROW_NODES);
-    expect(await findDrop()).toBeNull();
-  });
+  // The gate is the SEATED anchor, not the payload: a member that merely
+  // carries the trunk's numbers draws nothing. Each stamp is dropped alone,
+  // since a far member that is not the owner still keeps `fanoutColumn`.
+  it.each(["busChipOwner", "fanoutColumn"] as const)(
+    "draws no total without the %s stamp",
+    async (stamp) => {
+      const member = farOwner();
+      delete member[stamp];
+      renderEdge(member, 1, SPLIT_ROW_NODES);
+      expect(await findDrop()).toBeNull();
+    },
+  );
 
   it("draws no total when nothing formats to text", async () => {
     // Without a trunk total the chip would fall back to the member's own

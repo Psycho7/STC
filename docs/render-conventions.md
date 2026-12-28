@@ -374,8 +374,10 @@ up a chip draws in full (icon, rate and unit), between 0.35 and 0.5 it draws as
 its item icon alone, and below 0.35 it is not drawn at all. A hover-lit chip is
 the one exception -- it keeps its digits and stays drawn at any zoom. So a fit
 view of a mid-density plan showing icon-only squares is the level of detail
-working, not a missing rate. Nothing else takes a chip away or collapses it: no
-chip is hidden for lack of room.
+working, not a missing rate. Nothing else takes a chip away or collapses it, with
+one exception: a drop that squeezes a gap can leave a trunk's shared stretch too
+short for its total, which then does not draw. Before a card is moved, no chip is
+hidden for lack of room.
 
 Dragging a card re-seats every chip when the drag ends, so a dropped plan obeys
 the same rules; mid-drag, chips ride the live line. A decision recorded against

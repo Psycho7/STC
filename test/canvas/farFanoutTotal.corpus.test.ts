@@ -15,7 +15,8 @@
 // count. Two classes of far-only trunk deliberately gain nothing, because
 // routeTrunkEdges elects no owner for them: a trunk of backward members only,
 // and one whose far members all stayed near fan-ins. The classification reads
-// each member's reach back off its stamps and accepts those as ownerless.
+// each member's reach back off its stamps, and the ownerless set it finds has to
+// equal its own pinned table, so a trunk cannot lose its total unnoticed.
 // The inventory below was harvested on the branch point; a plan that
 // grows or loses a far-only trunk fails until the table is re-measured.
 //
@@ -117,6 +118,15 @@ const FAR_ONLY_TRUNKS: Readonly<Record<string, ReadonlyArray<string>>> = {
 };
 
 const TOTAL_FAR_ONLY = Object.values(FAR_ONLY_TRUNKS).reduce(
+  (sum, keys) => sum + keys.length,
+  0,
+);
+
+// The far-only trunks that owe no total, by plan and trunk key: the election's
+// two ownerless classes. The corpus has none today.
+const OWNERLESS_TRUNKS: Readonly<Record<string, ReadonlyArray<string>>> = {};
+
+const TOTAL_OWNERLESS = Object.values(OWNERLESS_TRUNKS).reduce(
   (sum, keys) => sum + keys.length,
   0,
 );
@@ -370,8 +380,8 @@ describe("a fan-out with no near member still draws its total", () => {
       ownerlessByPlan.set(scenario.id, ownerless.sort());
     }
 
-    // The set that gains an owner IS the far-only set minus the election's
-    // ownerless classes, plan by plan and key by key, and both equal the
+    // The set that gains an owner IS the far-only set minus the pinned
+    // ownerless trunks, plan by plan and key by key, and all three equal the
     // harvested inventory.
     const expected = new Map(
       SCENARIO_LIST.map((s) => [
@@ -382,22 +392,27 @@ describe("a fan-out with no near member still draws its total", () => {
     expect(Object.fromEntries(farOnlyByPlan)).toEqual(
       Object.fromEntries(expected),
     );
+    const expectedOwnerless = new Map(
+      SCENARIO_LIST.map((s) => [
+        s.id,
+        [...(OWNERLESS_TRUNKS[s.id] ?? [])].sort(),
+      ]),
+    );
+    expect(Object.fromEntries(ownerlessByPlan)).toEqual(
+      Object.fromEntries(expectedOwnerless),
+    );
     const expectedOwned = new Map(
       SCENARIO_LIST.map((s) => [
         s.id,
         [...(FAR_ONLY_TRUNKS[s.id] ?? [])]
-          .filter((key) => !ownerlessByPlan.get(s.id)!.includes(key))
+          .filter((key) => !(OWNERLESS_TRUNKS[s.id] ?? []).includes(key))
           .sort(),
       ]),
     );
     expect(Object.fromEntries(ownedByPlan)).toEqual(
       Object.fromEntries(expectedOwned),
     );
-    const totalOwnerless = [...ownerlessByPlan.values()].reduce(
-      (sum, keys) => sum + keys.length,
-      0,
-    );
-    expect(seats).toHaveLength(TOTAL_FAR_ONLY - totalOwnerless);
+    expect(seats).toHaveLength(TOTAL_FAR_ONLY - TOTAL_OWNERLESS);
 
     expect(outsideZone).toEqual([]);
     expect(onDot).toEqual([]);
