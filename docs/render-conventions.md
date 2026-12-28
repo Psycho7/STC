@@ -264,14 +264,23 @@ source port and the split dot, and it states the whole port's total. Each
 member draws its own rate on its own leg, never on the shared column: the
 column belongs to every member, so a chip parked there names none of them.
 
-Every fan-out with a forward member states its total, whatever that member's
-reach; a trunk whose members all run backward draws none. Where one member
-heads to the next layer over it carries the aggregate on the shared trunk. Where
-they all reach further, the owner is a far member instead -- the first that bends
-away from the source row, so the total and the split dot ride one line -- and it
-draws the total on its own source stub, in the same reserve the trunk chip would
-have taken. Without it a reader sees one boundary port labelled and the next one
-silent, with nothing on the canvas to say why: layer distance is not drawn.
+A fan-out states its total whenever one of its forward members can carry the
+chip. Where one member heads to the next layer over it carries the aggregate on
+the shared trunk. Where they all reach further, the owner is a far member
+instead -- the first that bends away from the source row, so the total and the
+split dot ride one line -- and it draws the total on its own source stub, in the
+same reserve the trunk chip would have taken. Without it a reader sees one
+boundary port labelled and the next one silent, with nothing on the canvas to
+say why: layer distance is not drawn.
+
+Three kinds of fan-out stay silent on purpose:
+
+- Every member runs backward, so none draws a stretch the box could stand on.
+- Every forward member is far on this side but near on its fan-in side. Such a
+  member is drawn as part of the merge, which would swallow the total.
+- A drop squeezed the gap until the owner's source stub cannot hold the box,
+  which would otherwise slide over the port it labels. The layout reserves that
+  room, so this only happens after a card is moved.
 
 Fan-in merges are the mirror image. Several same-item edges joining one target
 port reach a shared column, turn onto the target row, and run one shared leg
@@ -286,8 +295,8 @@ shared leg is drawn for a total to ride, and the target card's own row states it
 instead. Every near member is DUAL -- each is already a fan-out member drawing
 its own source's total on the same chip -- so a merge total would restate a
 figure standing beside it. Or the member is backward, arriving on a detour rail
-with no merge dot to bind a total to. The fan-out side has none of these: an
-elected far owner always has a source stub of its own to carry the box.
+with no merge dot to bind a total to. The fan-out side shares only the backward
+case; its other two silent cases are listed above.
 
 The columns of one corridor are spread apart so that no two dots' keep-offs
 overlap, and the gap they run in is widened before routing to hold them plus
@@ -365,8 +374,10 @@ up a chip draws in full (icon, rate and unit), between 0.35 and 0.5 it draws as
 its item icon alone, and below 0.35 it is not drawn at all. A hover-lit chip is
 the one exception -- it keeps its digits and stays drawn at any zoom. So a fit
 view of a mid-density plan showing icon-only squares is the level of detail
-working, not a missing rate. Nothing else takes a chip away or collapses it: no
-chip is hidden for lack of room.
+working, not a missing rate. Nothing else takes a chip away or collapses it, with
+one exception: a drop that squeezes a gap can leave a trunk's shared stretch too
+short for its total, which then does not draw. Before a card is moved, no chip is
+hidden for lack of room.
 
 Dragging a card re-seats every chip when the drag ends, so a dropped plan obeys
 the same rules; mid-drag, chips ride the live line. A decision recorded against
