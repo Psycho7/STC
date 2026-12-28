@@ -840,6 +840,89 @@ describe("canvas/ItemEdge hover reveal", () => {
   });
 });
 
+describe("canvas/ItemEdge far-owner total chip", () => {
+  // The far owner of a fan-out with no near member: a plain item edge that
+  // carries its trunk's aggregate stamps alone. Its total chip mounts under the
+  // same gates the rate chip reads -- label zoom, hover focus -- plus the two
+  // the stamps supply: the shape must seat a trunk anchor, and something must
+  // format to text. The nodes stand far enough apart that the source stub holds
+  // the box; a shorter stub seats no anchor.
+  const SPLIT_ROW_NODES: Node[] = [
+    { id: "src", position: { x: 0, y: 0 }, data: { label: "src" } },
+    { id: "tgt", position: { x: 700, y: 160 }, data: { label: "tgt" } },
+  ];
+
+  const farOwner = (overrides: Partial<ItemEdgeData> = {}): ItemEdgeData => ({
+    item: "belt",
+    rate: new Fraction(2, 1),
+    trunkKey: "belt|u:in:belt",
+    busTotalRate: new Fraction(5, 1),
+    busMemberCount: 3,
+    busChipOwner: true,
+    fanoutColumn: true,
+    bendX: 400,
+    ...overrides,
+  });
+
+  async function findDrop(): Promise<HTMLElement | null> {
+    await waitFor(() =>
+      expect(document.querySelector(".react-flow__edge")).not.toBeNull(),
+    );
+    return document.querySelector<HTMLElement>(
+      '[data-testid="item-edge-e1-drop"]',
+    );
+  }
+
+  it("draws the trunk total under the item-edge-<id>-drop testId", async () => {
+    renderEdge(farOwner(), 1, SPLIT_ROW_NODES);
+    const drop = await findDrop();
+    expect(drop).not.toBeNull();
+    expect(drop!.classList.contains("flow-chip")).toBe(true);
+    // The trunk's total (5/s), not the member's own rate (2/s).
+    expect(drop!.textContent).toBe("300/min");
+    expect(drop!.getAttribute("title")).toContain("300/min");
+  });
+
+  it("hides the total below the label zoom gate", async () => {
+    renderEdge(farOwner(), 0.3, SPLIT_ROW_NODES);
+    expect(await findDrop()).toBeNull();
+  });
+
+  it("reveals the total of a focused edge below the gate", async () => {
+    renderEdge(farOwner({ focused: true }), 0.3, SPLIT_ROW_NODES);
+    const drop = await findDrop();
+    expect(drop).not.toBeNull();
+    expect(drop!.textContent).toBe("300/min");
+  });
+
+  it("collapses to its icon in the icon-only band, like the rate chip", async () => {
+    renderEdge(farOwner(), CHIP_ICON_ONLY_MAX_ZOOM - 0.05, SPLIT_ROW_NODES);
+    const drop = await findDrop();
+    expect(drop).not.toBeNull();
+    expect(drop!.classList.contains("icon-only")).toBe(true);
+    expect(drop!.getAttribute("title")).toContain("300/min");
+  });
+
+  it("draws no total without the owner stamps that seat the anchor", async () => {
+    // The gate is the SEATED anchor, not the payload: a member that merely
+    // carries the trunk's numbers draws nothing.
+    const member = farOwner();
+    delete member.busChipOwner;
+    delete member.fanoutColumn;
+    renderEdge(member, 1, SPLIT_ROW_NODES);
+    expect(await findDrop()).toBeNull();
+  });
+
+  it("draws no total when nothing formats to text", async () => {
+    // Without a trunk total the chip would fall back to the member's own
+    // rate, and a zero rate formats to the empty string.
+    const member = farOwner({ rate: new Fraction(0, 1) });
+    delete member.busTotalRate;
+    renderEdge(member, 1, SPLIT_ROW_NODES);
+    expect(await findDrop()).toBeNull();
+  });
+});
+
 describe("canvas/ItemEdge label placement", () => {
   function transformFor(label: HTMLElement): string {
     return label.style.transform;

@@ -12,7 +12,11 @@
 // boxes that exist. So the corpus is classified from scratch here -- every
 // fan-out trunk, then the ones with no near member -- and the set that gains an
 // owner and a seat has to be exactly that set, by TRUNK KEY per plan, not by
-// count. The inventory below was harvested on the branch point; a plan that
+// count. Two classes of far-only trunk deliberately gain nothing, because
+// routeTrunkEdges elects no owner for them: a trunk of backward members only,
+// and one whose far members all stayed near fan-ins. The classification reads
+// each member's reach back off its stamps and accepts those as ownerless.
+// The inventory below was harvested on the branch point; a plan that
 // grows or loses a far-only trunk fails until the table is re-measured.
 //
 // The corpus is 17 plans: the 15 fixed SCENARIOS plus the two rotating plans
@@ -70,6 +74,12 @@ const SCENARIO_LIST = [...SCENARIOS, ...extraScenariosFromEnv()];
 // Floating-point slack: every coordinate here is a sum of the same fractional
 // layout coordinates.
 const EPS = 1e-6;
+
+// The path builder rounds every coordinate it emits to two decimals, so a
+// seat read off a drawn trunk anchor and a zone or dot stamp recomputed from
+// unrounded layout coordinates differ by up to half a hundredth of a unit
+// (the same hazard chipAnchors.corpus.test.ts tolerates).
+const ROUNDING = 0.005 + EPS;
 
 // The far-only fan-out trunks of the corpus, by plan and trunk key
 // (`item|unit`). 16 across 9 plans; the other 8 plans have none. Every key is a
@@ -132,6 +142,16 @@ async function layOut(scenarioId: string): Promise<Laid> {
 const drawsTheTrunk = (edge: Edge | undefined): boolean =>
   edge?.type === "bus" &&
   (edge.data as { fanout?: boolean } | undefined)?.fanout === true;
+
+// The far tier of the election (routeTrunkEdges) considers only members that
+// went FORWARD: far on the fan-out side without staying near on their fan-in
+// side. The router stamps exactly those with `fanoutColumn` -- a far member
+// that is still a near fan-in is retyped with `fanin` instead, and a backward
+// member rides a `railXRight` rail -- so the stamp reads the reach back off
+// the edge. A far-only trunk with no such member is one of the election's two
+// ownerless classes and owes no total.
+const wentForward = (edge: Edge | undefined): boolean =>
+  (edge?.data as { fanoutColumn?: boolean } | undefined)?.fanoutColumn === true;
 
 type Seat = {
   plan: string;
@@ -203,6 +223,7 @@ describe("a fan-out with no near member still draws its total", () => {
   it("elects an owner and seats a clear box on exactly the far-only trunks", async () => {
     const farOnlyByPlan = new Map<string, string[]>();
     const ownedByPlan = new Map<string, string[]>();
+    const ownerlessByPlan = new Map<string, string[]>();
     const seats: Seat[] = [];
     const outsideZone: string[] = [];
     const onDot: string[] = [];
@@ -230,6 +251,7 @@ describe("a fan-out with no near member still draws its total", () => {
 
       const farOnly: string[] = [];
       const owned: string[] = [];
+      const ownerless: string[] = [];
       for (const trunk of classifyTrunks(nodes, edges).trunks) {
         if (trunk.kind !== "fanOut") continue;
         const members = trunk.members.map((id) => edgeById.get(id));
@@ -244,6 +266,14 @@ describe("a fan-out with no near member still draws its total", () => {
               ?.busChipOwner === true &&
             (edge?.data as { trunkKey?: string })?.trunkKey === trunk.key,
         );
+        if (!members.some(wentForward)) {
+          // The election's ownerless classes: all members backward, or every
+          // far member also a near fan-in. The trunk owes no total, and no
+          // member may carry one.
+          expect(owners).toHaveLength(0);
+          ownerless.push(trunk.key);
+          continue;
+        }
         expect(owners.map((edge) => edge!.id)).toHaveLength(1);
         const owner = owners[0]!;
         const ends = drawnPortsOf(owner, byId)!;
@@ -277,8 +307,8 @@ describe("a fan-out with no near member still draws its total", () => {
         expect(gap).toBeDefined();
         if (
           gap !== undefined &&
-          (box.left < gap.sourceZone.left - EPS ||
-            box.right > gap.sourceZone.right + EPS)
+          (box.left < gap.sourceZone.left - ROUNDING ||
+            box.right > gap.sourceZone.right + ROUNDING)
         ) {
           outsideZone.push(
             `${where}: [${box.left}, ${box.right}] outside [${gap.sourceZone.left}, ${gap.sourceZone.right}]`,
@@ -300,10 +330,10 @@ describe("a fan-out with no near member still draws its total", () => {
           }
           const clearsX =
             Math.abs(data.fanoutJunctionX - seat.x) >=
-            halfW + DOT_KEEPOFF - EPS;
+            halfW + DOT_KEEPOFF - ROUNDING;
           const clearsY =
             Math.abs(data.fanoutJunctionY - seat.y) >=
-            CHIP_HALF_H + DOT_KEEPOFF - EPS;
+            CHIP_HALF_H + DOT_KEEPOFF - ROUNDING;
           if (!clearsX && !clearsY) {
             onDot.push(
               `${where}: dot (${data.fanoutJunctionX}, ${data.fanoutJunctionY})`,
@@ -337,10 +367,12 @@ describe("a fan-out with no near member still draws its total", () => {
       }
       farOnlyByPlan.set(scenario.id, farOnly.sort());
       ownedByPlan.set(scenario.id, owned.sort());
+      ownerlessByPlan.set(scenario.id, ownerless.sort());
     }
 
-    // The set that gains an owner IS the far-only set, plan by plan and key by
-    // key, and both equal the harvested inventory.
+    // The set that gains an owner IS the far-only set minus the election's
+    // ownerless classes, plan by plan and key by key, and both equal the
+    // harvested inventory.
     const expected = new Map(
       SCENARIO_LIST.map((s) => [
         s.id,
@@ -350,10 +382,22 @@ describe("a fan-out with no near member still draws its total", () => {
     expect(Object.fromEntries(farOnlyByPlan)).toEqual(
       Object.fromEntries(expected),
     );
-    expect(Object.fromEntries(ownedByPlan)).toEqual(
-      Object.fromEntries(expected),
+    const expectedOwned = new Map(
+      SCENARIO_LIST.map((s) => [
+        s.id,
+        [...(FAR_ONLY_TRUNKS[s.id] ?? [])]
+          .filter((key) => !ownerlessByPlan.get(s.id)!.includes(key))
+          .sort(),
+      ]),
     );
-    expect(seats).toHaveLength(TOTAL_FAR_ONLY);
+    expect(Object.fromEntries(ownedByPlan)).toEqual(
+      Object.fromEntries(expectedOwned),
+    );
+    const totalOwnerless = [...ownerlessByPlan.values()].reduce(
+      (sum, keys) => sum + keys.length,
+      0,
+    );
+    expect(seats).toHaveLength(TOTAL_FAR_ONLY - totalOwnerless);
 
     expect(outsideZone).toEqual([]);
     expect(onDot).toEqual([]);
